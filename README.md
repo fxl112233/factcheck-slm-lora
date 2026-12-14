@@ -46,7 +46,44 @@ flowchart LR
 
 ---
 
-## 4. 学校 GPU 服务器 7 步手把手复现指南
+## 4. 真实 GPU 实测结果（RTX 4090 · 3 个完全未见品牌 N=108）
+
+> 完整实测记录、逐例对比与排障日志详见 [`reports/GPU_RUN_SUMMARY.md`](reports/GPU_RUN_SUMMARY.md)、[`reports/comparison.md`](reports/comparison.md)、[`reports/training_metrics.jsonl`](reports/training_metrics.jsonl) 与 [`reports/vllm_bench.json`](reports/vllm_bench.json)。
+
+### 4.1 Base vs QLoRA SFT 未见品牌评测对照（`test.jsonl`, N=108）
+
+测试集由训练与验证阶段**完全未见过**的 3 个全新品牌（`aurora_lake`、`axis_forge`、`dew_craft`，各 36 条）组成，零数据泄漏：
+
+| 评测指标 | Base (`Qwen2.5-7B-Instruct`) | QLoRA SFT (`factcheck-7b-sft`) | 变化 (Delta) |
+|---|---:|---:|---:|
+| **JSON 严格合法率 (%)** | 100.00% | **100.00%** | 0.00 pp |
+| **4 分类总体准确率 (%)** | 83.33% | **98.15%** | **+14.82 pp** |
+| **Macro-F1 (%)** | 82.67% | **98.29%** | **+15.62 pp** |
+| **高危冲突召回率 `Contradicted Recall` (%)** | 83.33% | **94.44%** | **+11.11 pp** |
+| **口径误导召回率 `Misleading Recall` (%)** | 54.17% | **100.00%** | **+45.83 pp** |
+| **综合幻觉检出率 (`Contradicted+Misleading`)** | 91.67% | **100.00%** | **+8.33 pp** |
+| **精确编号/虚构型号陷阱准确率 (%)** | 66.67% | **100.00%** | **+33.33 pp** |
+| **证据编号溯源准确率 (%)** | 71.11% | **91.11%** | **+20.00 pp** |
+| **误报率 `False Alarm Rate` (↓)** | 0.00% | **0.00%** | 0.00 pp |
+
+**核心提升洞察**：
+- 原生 7B 在严格提示词下虽未把冲突直接标成 `Supported`，但会把 **5/6 的虚构型号“软放行”为 `Unverifiable`**，且大量混淆 `Misleading`（口径偷换/过度泛化）与 `Contradicted`（`Misleading Recall` 仅 54.17%）；
+- 经 4-bit NF4 QLoRA（`r=16, alpha=32`，全量 Attention + MLP，可训练参数 `0.5273%`，Assistant-Only Loss Mask，有效批量 `1×16=16`，3 epochs / 48 steps，耗时 `16.01 min`，峰值显存 `10.66 GiB`）微调后，`train_loss` 从 `1.3507` 降至 `0.0495`，未见品牌验证集 `eval_loss` 从 `0.2528 (step 20)` 降至 **`0.1104 (step 40)`**，未见品牌测试集 Macro-F1 跃升至 **`98.29%`**、虚构型号与过期证书陷阱达 **`100.00%`**。
+
+### 4.2 vLLM 私有化部署与 Automatic Prefix Caching 压测
+
+将 LoRA 在 CPU 上安全合并至 BF16 `safetensors`（~15GB，零占 GPU 显存），通过 `vLLM 0.17.1` 开启 `--enable-prefix-caching --enable-prompt-tokens-details` 私有化部署（单卡显存占用 `15.0 GiB`，34s 启动就绪）：
+
+| 压测阶段 | 请求数 | 并发 | 墙钟耗时 (s) | RPS | 输出 TPS | P50 / P95 (ms) | APC 前缀缓存命中率 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `cold_warmup` | 1 | 1 | 2.60 | 0.39 | 17.72 | 2572.93 / 2572.93 | 0.00% |
+| `warm_clustered` | 32 | 4 | 24.06 | **1.33** | **69.49** | 2809.31 / 4031.07 | **92.64%** |
+
+*(注：以上测试运行在共享 RTX 4090 GPU 上，与后台任务并行；`warm_clustered` 按品牌聚簇连续请求，实测前缀缓存命中率达 92.64%。)*
+
+---
+
+## 5. 学校 GPU 服务器 7 步手把手复现指南
 
 > 推荐配置：任意 Linux GPU 服务器（单卡显存 ≥ 24GB，磁盘剩余空间 ≥ 40GB，Python ≥ 3.10）。国内高校服务器默认启用 `HF_ENDPOINT=https://hf-mirror.com` 镜像加速，无需科学上网即可高速下载 Qwen 权重。
 
@@ -147,7 +184,7 @@ python scripts/07_compare_reports.py \
 
 ---
 
-## 5. 目录结构
+## 6. 目录结构
 
 ```text
 factcheck-slm-lora/
