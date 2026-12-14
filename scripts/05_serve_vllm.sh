@@ -17,6 +17,12 @@ GPU_MEM_UTIL="${GPU_MEM_UTIL:-0.85}"
 MAX_MODEL_LEN="${MAX_MODEL_LEN:-4096}"
 DTYPE="${DTYPE:-auto}"
 LORA_PATH="${LORA_PATH:-}"
+EXTRA_ARGS="${EXTRA_ARGS:-}"
+
+# Auto-detect Volta/Turing GPUs (e.g. V100 / T4, compute capability < 8.0) which lack native bf16
+if [[ "$DTYPE" == "auto" ]] && command -v python3 >/dev/null 2>&1; then
+  DTYPE="$(python3 -c 'import torch; print("auto" if (torch.cuda.is_available() and torch.cuda.is_bf16_supported()) else "half")' 2>/dev/null || echo "auto")"
+fi
 
 CMD=(
   python -m vllm.entrypoints.openai.api_server
@@ -33,6 +39,10 @@ CMD=(
 
 if [[ -n "$LORA_PATH" ]]; then
   CMD+=(--enable-lora --lora-modules "factcheck-lora=$LORA_PATH" --max-lora-rank 32)
+fi
+if [[ -n "$EXTRA_ARGS" ]]; then
+  # shellcheck disable=SC2206
+  CMD+=($EXTRA_ARGS)
 fi
 
 echo "Launching private vLLM server: ${CMD[*]}"

@@ -9,11 +9,13 @@ build/
 outputs/
 checkpoints/
 merged_models/
+models/
 hf_cache/
 *.log
 *.pt
 *.bin
 *.safetensors
 !data/splits/*.jsonl
-!reports/demo_*.json
-!reports/demo_*.md
+!reports/*.json
+!reports/*.md
+!reports/*.jsonl
