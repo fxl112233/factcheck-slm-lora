@@ -1,0 +1,23 @@
+{
+  "model": "factcheck-7b-sft",
+  "cold_warmup": {
+    "requests": 1,
+    "concurrency": 1,
+    "wall_seconds": 2.6,
+    "rps": 0.39,
+    "output_tps": 17.72,
+    "p50_latency_ms": 2572.93,
+    "p95_latency_ms": 2572.93,
+    "prefix_cache_hit_rate_pct": 0.0
+  },
+  "warm_clustered": {
+    "requests": 32,
+    "concurrency": 4,
+    "wall_seconds": 24.06,
+    "rps": 1.33,
+    "output_tps": 69.49,
+    "p50_latency_ms": 2809.31,
+    "p95_latency_ms": 4031.07,
+    "prefix_cache_hit_rate_pct": 92.64
+  }
+}

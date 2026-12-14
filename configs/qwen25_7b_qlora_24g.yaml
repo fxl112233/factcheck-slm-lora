@@ -23,12 +23,12 @@ lora_target_modules:
   - up_proj
   - down_proj
 
-# Training schedule (effective batch size = 2 * 8 = 16)
-max_seq_len: 1536
+# Training schedule (effective batch size = 1 * 16 = 16; OOM-safe for shared GPU)
+max_seq_len: 1280
 num_train_epochs: 3
-per_device_train_batch_size: 2
-per_device_eval_batch_size: 2
-gradient_accumulation_steps: 8
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 16
 learning_rate: 1.5e-4
 weight_decay: 0.01
 warmup_ratio: 0.08

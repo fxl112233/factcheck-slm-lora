@@ -44,14 +44,14 @@ def main() -> None:
     print(f"[merge] Loading base model {args.base_model} in {torch_dtype}...")
     base_model = AutoModelForCausalLM.from_pretrained(
         args.base_model,
-        torch_dtype=torch_dtype,
+        dtype=torch_dtype,
         device_map="cpu",  # CPU merge avoids GPU OOM on 24GB cards!
         trust_remote_code=True,
     )
     tokenizer = AutoTokenizer.from_pretrained(args.adapter_dir, trust_remote_code=True)
 
     print(f"[merge] Attaching LoRA adapter from {args.adapter_dir} and merging...")
-    peft_model = PeftModel.from_pretrained(base_model, args.adapter_dir)
+    peft_model = PeftModel.from_pretrained(base_model, args.adapter_dir, device_map={"": "cpu"}, torch_device="cpu")
     merged = peft_model.merge_and_unload()
 
     print(f"[merge] Saving merged safetensors to {out_dir}...")

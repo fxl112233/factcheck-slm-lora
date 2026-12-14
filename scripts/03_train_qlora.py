@@ -20,6 +20,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import time
 from pathlib import Path
 from typing import Any
 
@@ -136,16 +137,19 @@ def main() -> None:
     model = AutoModelForCausalLM.from_pretrained(
         cfg["model_name_or_path"],
         quantization_config=quant_cfg,
-        torch_dtype=compute_dtype,
-        device_map="auto",
+        dtype=compute_dtype,
+        device_map={"": 0} if torch.cuda.device_count() == 1 else "auto",
         trust_remote_code=True,
     )
     model.config.use_cache = False
 
+    use_gc = bool(cfg.get("gradient_checkpointing", True))
     if cfg.get("use_4bit", False):
-        model = prepare_model_for_kbit_training(model, use_gradient_checkpointing=bool(cfg.get("gradient_checkpointing", True)))
-    elif cfg.get("gradient_checkpointing", True):
-        model.gradient_checkpointing_enable()
+        model = prepare_model_for_kbit_training(
+            model,
+            use_gradient_checkpointing=use_gc,
+            gradient_checkpointing_kwargs={"use_reentrant": False},
+        )
 
     lora_cfg = LoraConfig(
         r=int(cfg.get("lora_r", 16)),
@@ -156,6 +160,9 @@ def main() -> None:
         task_type="CAUSAL_LM",
     )
     model = get_peft_model(model, lora_cfg)
+    if use_gc:
+        model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
+        model.enable_input_require_grads()
     model.print_trainable_parameters()
 
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -221,7 +228,23 @@ def main() -> None:
         data_collator=_collate_fn,
         callbacks=[JsonlMetricsCallback()],
     )
+    run_meta = out_dir / "training_run_meta.json"
+    metrics_jsonl.unlink(missing_ok=True)
+    run_meta.unlink(missing_ok=True)
+    devices = range(torch.cuda.device_count())
+    for device in devices:
+        torch.cuda.synchronize(device)
+        torch.cuda.reset_peak_memory_stats(device)
+    started = time.perf_counter()
     trainer.train()
+    for device in devices:
+        torch.cuda.synchronize(device)
+    summary = {
+        "training_seconds": round(time.perf_counter() - started, 3),
+        "peak_gpu_memory_mib": max(torch.cuda.max_memory_allocated(device) for device in devices) / 2**20,
+    }
+    run_meta.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+    print(f"[training] {summary}")
 
     adapter_dir = out_dir / "final_adapter"
     model.save_pretrained(str(adapter_dir))

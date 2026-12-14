@@ -34,6 +34,7 @@ CMD=(
   --gpu-memory-utilization "$GPU_MEM_UTIL"
   --max-model-len "$MAX_MODEL_LEN"
   --enable-prefix-caching
+  --enable-prompt-tokens-details
   --trust-remote-code
 )
 

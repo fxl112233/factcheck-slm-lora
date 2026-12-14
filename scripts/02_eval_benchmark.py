@@ -146,8 +146,8 @@ def _eval_local_hf(
     tokenizer = AutoTokenizer.from_pretrained(tok_src, trust_remote_code=True)
     model = AutoModelForCausalLM.from_pretrained(
         hf_model,
-        torch_dtype=dtype,
-        device_map="auto",
+        dtype=dtype,
+        device_map={"": 0} if torch.cuda.device_count() == 1 else "auto",
         trust_remote_code=True,
     )
     if adapter_dir:
