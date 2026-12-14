@@ -1,0 +1,77 @@
+{
+  "version": "v2_production",
+  "seed": 42,
+  "dedup_stats": {
+    "exact_duplicates_removed": 0,
+    "near_duplicates_removed": 0
+  },
+  "brand_groups": {
+    "train": [
+      "aero_mesh",
+      "granite_grid",
+      "luma_brew",
+      "lumina_optics",
+      "nebula_cloud",
+      "nova_med",
+      "ocean_relay",
+      "verda_bio",
+      "volt_pulse"
+    ],
+    "val": [
+      "aegis_sec",
+      "flux_pay"
+    ],
+    "test": [
+      "aurora_lake",
+      "axis_forge",
+      "dew_craft"
+    ]
+  },
+  "zero_brand_leakage_verified": true,
+  "counts": {
+    "train_v2_total": 611,
+    "train_v2_factcheck": 531,
+    "train_v2_general_replay": 80,
+    "val_v2": 118,
+    "test_standard": 108,
+    "test_ood_hard": 72
+  },
+  "label_distribution": {
+    "train_v2": {
+      "Supported": 144,
+      "Unverifiable": 72,
+      "Contradicted": 198,
+      "Misleading": 117,
+      "general_replay": 80
+    },
+    "val_v2": {
+      "Misleading": 26,
+      "Contradicted": 44,
+      "Supported": 32,
+      "Unverifiable": 16
+    },
+    "test_ood_hard": {
+      "Supported": 21,
+      "Contradicted": 30,
+      "Misleading": 15,
+      "Unverifiable": 6
+    }
+  },
+  "hard_category_distribution": {
+    "train_v2": {
+      "standard_single_claim": 324,
+      "competitor_interleaved": 45,
+      "markdown_table": 45,
+      "unit_equivalence": 18,
+      "compound_multi_claim": 63,
+      "adversarial_paraphrase": 36
+    },
+    "test_ood_hard": {
+      "competitor_interleaved": 15,
+      "adversarial_paraphrase": 12,
+      "compound_multi_claim": 21,
+      "unit_equivalence": 9,
+      "markdown_table": 15
+    }
+  }
+}

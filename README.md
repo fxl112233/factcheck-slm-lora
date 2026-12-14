@@ -79,6 +79,17 @@ flowchart LR
 | `cold_warmup` | 1 | 1 | 2.60 | 0.39 | 17.72 | 2572.93 / 2572.93 | 0.00% |
 | `warm_clustered` | 32 | 4 | 24.06 | **1.33** | **69.49** | 2809.31 / 4031.07 | **92.64%** |
 
+---
+
+## 4.3 v2.0 生产级后训练与私有化推理架构升级（Ready for GPU Ablation）
+
+在 v1 基线之上，仓库已升级为 **v2.0 生产级两阶段后训练与量化部署流水线**（详见执行手册 [`AGENT_RUNBOOK_V2.md`](AGENT_RUNBOOK_V2.md)）：
+1. **生产真实脏数据与 OOD 压力集 (`src/factcheck_slm/hard_data.py`)**：扩充至 **14 个无泄漏行业品牌**（9 Train / 2 Val / 3 Unseen Test，`train_v2.jsonl` 611 条 + `val_v2.jsonl` 118 条 + `test_ood_hard.jsonl` 72 条），覆盖 5 类线上高难陷阱：竞品交叉长段落 (`competitor_interleaved`)、Markdown 对比表格单格篡改 (`markdown_table`)、等价单位换算硬正例 (`unit_equivalence`，严防误报)、三真一假复合长句 (`compound_multi_claim`)、对抗改写 (`adversarial_paraphrase`)。
+2. **Stage-1 SFT 进阶消融（QLoRA + rsLoRA + NEFTune vs DoRA）**：`scripts/03_train_qlora.py` 原生支持 `use_rslora`、`use_dora` 与 `neftune_noise_alpha`，配备 OOM 安全的 `configs/v2_qlora_hard.yaml` 与 `configs/v2_dora_hard.yaml`。
+3. **Stage-2 在线错题挖掘 → DPO 偏好对齐 (`scripts/03b_mine_dpo_pairs.py`, `scripts/03c_train_dpo.py`)**：严格限定仅从 Train/Val 品牌挖掘真实 on-policy 错题与边界对比对（`dpo_train.jsonl` 310 对 / `dpo_val.jsonl` 69 对，零测试品牌泄漏断言），通过 `trl.DPOTrainer`（Reference-Free PEFT DPO）精雕 `fake_sku`、`Misleading` 与 `unit_equivalence` 决策边界。
+4. **灾难性遗忘量化门禁 (`scripts/02b_eval_general_retention.py`)**：30 条与训练集 `general_replay` 零重叠的独立通用评测（算术换算、严格 JSON 抽取、代码/SQL、格式遵循、拒答），对比 Base vs SFT+DPO 通用能力保留率。
+5. **私有化部署量化对比 (`scripts/05_serve_vllm.sh`, `scripts/04b_quantize_awq.py`)**：支持 RTX 4090 (Ada SM89) 零校准原生 `QUANTIZATION=fp8` 在线推理与离线 4-bit AWQ 校准，配合 `scripts/07_compare_reports.py --reports` 输出多阶段消融与分场景困难样本拆解表。
+
 *(注：以上测试运行在共享 RTX 4090 GPU 上，与后台任务并行；`warm_clustered` 按品牌聚簇连续请求，实测前缀缓存命中率达 92.64%。)*
 
 ---

@@ -18,6 +18,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import inspect
 import json
 import sys
 import time
@@ -81,7 +82,11 @@ def main() -> None:
 
     train_rows = _load_jsonl(train_path)
     val_rows = _load_jsonl(val_path)
-    print(f"[config] model={cfg['model_name_or_path']} train={len(train_rows)} val={len(val_rows)} out={out_dir}")
+    print(
+        f"[config] model={cfg['model_name_or_path']} train={len(train_rows)} val={len(val_rows)} "
+        f"out={out_dir} use_4bit={cfg.get('use_4bit', False)} use_dora={cfg.get('use_dora', False)} "
+        f"use_rslora={cfg.get('use_rslora', False)} neftune={cfg.get('neftune_noise_alpha', 0.0)}"
+    )
     if args.dry_run:
         print("[dry-run] Config & JSONL datasets validated successfully.")
         return
@@ -151,14 +156,20 @@ def main() -> None:
             gradient_checkpointing_kwargs={"use_reentrant": False},
         )
 
-    lora_cfg = LoraConfig(
-        r=int(cfg.get("lora_r", 16)),
-        lora_alpha=int(cfg.get("lora_alpha", 32)),
-        lora_dropout=float(cfg.get("lora_dropout", 0.05)),
-        target_modules=list(cfg.get("lora_target_modules", ["q_proj", "k_proj", "v_proj", "o_proj"])),
-        bias="none",
-        task_type="CAUSAL_LM",
-    )
+    lora_params = inspect.signature(LoraConfig.__init__).parameters
+    lora_kwargs: dict[str, Any] = {
+        "r": int(cfg.get("lora_r", 16)),
+        "lora_alpha": int(cfg.get("lora_alpha", 32)),
+        "lora_dropout": float(cfg.get("lora_dropout", 0.05)),
+        "target_modules": list(cfg.get("lora_target_modules", ["q_proj", "k_proj", "v_proj", "o_proj"])),
+        "bias": "none",
+        "task_type": "CAUSAL_LM",
+    }
+    if "use_dora" in lora_params and cfg.get("use_dora", False):
+        lora_kwargs["use_dora"] = True
+    if "use_rslora" in lora_params and cfg.get("use_rslora", False):
+        lora_kwargs["use_rslora"] = True
+    lora_cfg = LoraConfig(**lora_kwargs)
     model = get_peft_model(model, lora_cfg)
     if use_gc:
         model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
@@ -191,7 +202,8 @@ def main() -> None:
             "labels": torch.tensor(labels, dtype=torch.long),
         }
 
-    eval_key = "eval_strategy" if "eval_strategy" in TrainingArguments.__init__.__code__.co_varnames else "evaluation_strategy"
+    ta_params = inspect.signature(TrainingArguments.__init__).parameters
+    eval_key = "eval_strategy" if "eval_strategy" in ta_params else "evaluation_strategy"
     t_kwargs: dict[str, Any] = {
         "output_dir": str(out_dir),
         "num_train_epochs": float(cfg.get("num_train_epochs", 3)),
@@ -218,6 +230,9 @@ def main() -> None:
         "seed": int(cfg.get("seed", 42)),
         "remove_unused_columns": False,
     }
+    neftune_alpha = float(cfg.get("neftune_noise_alpha", 0.0) or 0.0)
+    if neftune_alpha > 0 and "neftune_noise_alpha" in ta_params:
+        t_kwargs["neftune_noise_alpha"] = neftune_alpha
     training_args = TrainingArguments(**t_kwargs)
 
     trainer = Trainer(
@@ -237,13 +252,21 @@ def main() -> None:
         torch.cuda.reset_peak_memory_stats(device)
     started = time.perf_counter()
     trainer.train()
+    final_eval = trainer.evaluate()
     for device in devices:
         torch.cuda.synchronize(device)
     summary = {
         "training_seconds": round(time.perf_counter() - started, 3),
-        "peak_gpu_memory_mib": max(torch.cuda.max_memory_allocated(device) for device in devices) / 2**20,
+        "peak_gpu_memory_mib": round(max(torch.cuda.max_memory_allocated(device) for device in devices) / 2**20, 2),
+        "train_samples": len(train_rows),
+        "val_samples": len(val_rows),
+        "use_4bit": bool(cfg.get("use_4bit", False)),
+        "use_dora": bool(cfg.get("use_dora", False)),
+        "use_rslora": bool(cfg.get("use_rslora", False)),
+        "neftune_noise_alpha": neftune_alpha,
+        "final_eval": final_eval,
     }
-    run_meta.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+    run_meta.write_text(json.dumps(summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"[training] {summary}")
 
     adapter_dir = out_dir / "final_adapter"

@@ -7,6 +7,8 @@
 #
 #   # Or serve Base model with dynamic LoRA hot-swapping (no merge needed!):
 #   MODEL_PATH=Qwen/Qwen2.5-7B-Instruct LORA_PATH=outputs/qwen25-7b-factcheck-qlora-24g/final_adapter bash scripts/05_serve_vllm.sh
+#   # Serve merged SFT/DPO model in native FP8 on RTX 4090 (SM89) to halve weight VRAM:
+#   MODEL_PATH=merged_models/qwen25-7b-factcheck-v2-dpo QUANTIZATION=fp8 bash scripts/05_serve_vllm.sh
 set -euo pipefail
 
 MODEL_PATH="${MODEL_PATH:-merged_models/qwen25-7b-factcheck-sft}"
@@ -16,6 +18,7 @@ PORT="${PORT:-8000}"
 GPU_MEM_UTIL="${GPU_MEM_UTIL:-0.85}"
 MAX_MODEL_LEN="${MAX_MODEL_LEN:-4096}"
 DTYPE="${DTYPE:-auto}"
+QUANTIZATION="${QUANTIZATION:-}"
 LORA_PATH="${LORA_PATH:-}"
 EXTRA_ARGS="${EXTRA_ARGS:-}"
 
@@ -38,6 +41,9 @@ CMD=(
   --trust-remote-code
 )
 
+if [[ -n "$QUANTIZATION" ]]; then
+  CMD+=(--quantization "$QUANTIZATION")
+fi
 if [[ -n "$LORA_PATH" ]]; then
   CMD+=(--enable-lora --lora-modules "factcheck-lora=$LORA_PATH" --max-lora-rank 32)
 fi

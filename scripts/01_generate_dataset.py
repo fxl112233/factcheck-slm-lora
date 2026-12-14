@@ -28,6 +28,7 @@ if str(ROOT / "src") not in sys.path:
     sys.path.insert(0, str(ROOT / "src"))
 
 from factcheck_slm.data_pipeline import build_clean_splits, deduplicate_samples
+from factcheck_slm.hard_data import build_v2_production_splits
 from factcheck_slm.schema import FactCheckVerdict, format_chat_messages, parse_verdict_json
 
 
@@ -121,6 +122,7 @@ def _distill_paraphrases_for_train(
 def main() -> None:
     parser = argparse.ArgumentParser(description="Build anti-leakage fact-checking SFT dataset splits.")
     parser.add_argument("--out-dir", default="data/splits", help="Output directory for JSONL splits")
+    parser.add_argument("--version", choices=["v1", "v2", "both"], default="v2", help="Build v1, v2 production hard splits, or both")
     parser.add_argument("--general-replay-ratio", type=float, default=0.15, help="General replay mix ratio in train")
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--teacher-base-url", default="", help="Optional OpenAI-compatible Teacher API base URL")
@@ -133,16 +135,28 @@ def main() -> None:
     if not out_dir.is_absolute():
         out_dir = ROOT / out_dir
 
-    manifest = build_clean_splits(
-        output_dir=out_dir,
-        general_replay_ratio=args.general_replay_ratio,
-        seed=args.seed,
-    )
-    print(json.dumps(manifest, ensure_ascii=False, indent=2))
+    if args.version in {"v1", "both"}:
+        manifest_v1 = build_clean_splits(
+            output_dir=out_dir,
+            general_replay_ratio=args.general_replay_ratio,
+            seed=args.seed,
+        )
+        print("=== V1 MANIFEST ===")
+        print(json.dumps(manifest_v1, ensure_ascii=False, indent=2))
+
+    if args.version in {"v2", "both"}:
+        manifest_v2 = build_v2_production_splits(
+            output_dir=out_dir,
+            general_replay_ratio=args.general_replay_ratio,
+            seed=args.seed,
+        )
+        print("=== V2 PRODUCTION MANIFEST ===")
+        print(json.dumps(manifest_v2, ensure_ascii=False, indent=2))
 
     if args.teacher_base_url and args.teacher_api_key:
+        target_train = out_dir / ("train_v2.jsonl" if args.version in {"v2", "both"} else "train.jsonl")
         _distill_paraphrases_for_train(
-            train_path=out_dir / "train.jsonl",
+            train_path=target_train,
             base_url=args.teacher_base_url,
             api_key=args.teacher_api_key,
             model=args.teacher_model,

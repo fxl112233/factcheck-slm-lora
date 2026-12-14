@@ -111,6 +111,7 @@ def _eval_openai_http(
                 {
                     "id": row["id"],
                     "brand_code": row["brand_code"],
+                    "hard_category": row.get("hard_category", "standard_single_claim"),
                     "claim": row["claim"],
                     "gold_verdict": row["gold_verdict"],
                     "gold_evidence_id": row["gold_evidence_id"],
@@ -179,6 +180,7 @@ def _eval_local_hf(
             {
                 "id": row["id"],
                 "brand_code": row["brand_code"],
+                "hard_category": row.get("hard_category", "standard_single_claim"),
                 "claim": row["claim"],
                 "gold_verdict": row["gold_verdict"],
                 "gold_evidence_id": row["gold_evidence_id"],
@@ -235,6 +237,7 @@ def main() -> None:
                 {
                     "id": row["id"],
                     "brand_code": row["brand_code"],
+                    "hard_category": row.get("hard_category", "standard_single_claim"),
                     "claim": row["claim"],
                     "gold_verdict": row["gold_verdict"],
                     "gold_evidence_id": row["gold_evidence_id"],

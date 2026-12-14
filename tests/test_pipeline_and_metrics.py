@@ -112,7 +112,7 @@ def test_metrics_sycophancy_false_alarm_and_comparison_report():
 def test_all_gpu_yaml_configs_are_valid():
     configs_dir = REPO_ROOT / "configs"
     yamls = sorted(configs_dir.glob("*.yaml"))
-    assert len(yamls) == 3
+    assert len(yamls) >= 6
     for y in yamls:
         cfg = yaml.safe_load(y.read_text(encoding="utf-8"))
         for req in ("model_name_or_path", "train_file", "val_file", "output_dir", "lora_r", "lora_alpha", "learning_rate"):
