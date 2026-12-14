@@ -1,0 +1,54 @@
+{
+  "seed": 42,
+  "dedup_stats": {
+    "exact_duplicates_removed": 0,
+    "near_duplicates_removed": 0
+  },
+  "brand_groups": {
+    "train": [
+      "granite_grid",
+      "luma_brew",
+      "lumina_optics",
+      "nebula_cloud",
+      "ocean_relay",
+      "verda_bio"
+    ],
+    "val": [
+      "aegis_sec"
+    ],
+    "test": [
+      "aurora_lake",
+      "axis_forge",
+      "dew_craft"
+    ]
+  },
+  "zero_brand_leakage_verified": true,
+  "counts": {
+    "train_total": 248,
+    "train_factcheck": 216,
+    "train_general_replay": 32,
+    "val": 36,
+    "test": 108
+  },
+  "label_distribution": {
+    "train": {
+      "Supported": 60,
+      "Misleading": 48,
+      "Contradicted": 72,
+      "Unverifiable": 36,
+      "general_replay": 32
+    },
+    "val": {
+      "Contradicted": 12,
+      "Supported": 10,
+      "Misleading": 8,
+      "Unverifiable": 6
+    },
+    "test": {
+      "Misleading": 24,
+      "Contradicted": 36,
+      "Supported": 30,
+      "Unverifiable": 18
+    }
+  }
+}

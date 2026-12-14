@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Step 5: Launch Private OpenAI-Compatible vLLM Inference Server with Automatic Prefix Caching (APC).
+#
+# Usage:
+#   # Serve merged SFT model on port 8000 (default 24GB/32GB/80GB auto-tuned):
+#   MODEL_PATH=merged_models/qwen25-7b-factcheck-sft SERVED_NAME=factcheck-7b-sft bash scripts/05_serve_vllm.sh
+#
+#   # Or serve Base model with dynamic LoRA hot-swapping (no merge needed!):
+#   MODEL_PATH=Qwen/Qwen2.5-7B-Instruct LORA_PATH=outputs/qwen25-7b-factcheck-qlora-24g/final_adapter bash scripts/05_serve_vllm.sh
+set -euo pipefail
+
+MODEL_PATH="${MODEL_PATH:-merged_models/qwen25-7b-factcheck-sft}"
+SERVED_NAME="${SERVED_NAME:-factcheck-7b-sft}"
+HOST="${HOST:-0.0.0.0}"
+PORT="${PORT:-8000}"
+GPU_MEM_UTIL="${GPU_MEM_UTIL:-0.85}"
+MAX_MODEL_LEN="${MAX_MODEL_LEN:-4096}"
+DTYPE="${DTYPE:-auto}"
+LORA_PATH="${LORA_PATH:-}"
+
+CMD=(
+  python -m vllm.entrypoints.openai.api_server
+  --model "$MODEL_PATH"
+  --served-model-name "$SERVED_NAME"
+  --host "$HOST"
+  --port "$PORT"
+  --dtype "$DTYPE"
+  --gpu-memory-utilization "$GPU_MEM_UTIL"
+  --max-model-len "$MAX_MODEL_LEN"
+  --enable-prefix-caching
+  --trust-remote-code
+)
+
+if [[ -n "$LORA_PATH" ]]; then
+  CMD+=(--enable-lora --lora-modules "factcheck-lora=$LORA_PATH" --max-lora-rank 32)
+fi
+
+echo "Launching private vLLM server: ${CMD[*]}"
+exec "${CMD[@]}"

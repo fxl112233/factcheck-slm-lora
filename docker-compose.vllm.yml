@@ -1,0 +1,39 @@
+# Private On-Premise vLLM Deployment (Docker Compose + NVIDIA Container Toolkit)
+# Usage:
+#   docker compose -f docker-compose.vllm.yml up -d
+#   curl http://127.0.0.1:8000/v1/models
+services:
+  factcheck-vllm:
+    image: vllm/vllm-openai:v0.6.6
+    container_name: factcheck-slm-vllm
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    ipc: host
+    volumes:
+      - ./merged_models:/models:ro
+      - ./hf_cache:/root/.cache/huggingface
+    environment:
+      - HF_ENDPOINT=https://hf-mirror.com
+    command:
+      - --model=/models/qwen25-7b-factcheck-sft
+      - --served-model-name=factcheck-7b-sft
+      - --host=0.0.0.0
+      - --port=8000
+      - --dtype=auto
+      - --gpu-memory-utilization=0.85
+      - --max-model-len=4096
+      - --enable-prefix-caching
+      - --trust-remote-code
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:8000/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 10

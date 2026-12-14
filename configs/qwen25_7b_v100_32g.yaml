@@ -1,0 +1,38 @@
+# Profile 2: Single 32GB V100 GPU (Volta architecture: NO native bf16 -> strict fp16)
+model_name_or_path: "Qwen/Qwen2.5-7B-Instruct"
+train_file: "data/splits/train.jsonl"
+val_file: "data/splits/val.jsonl"
+output_dir: "outputs/qwen25-7b-factcheck-v100-32g"
+
+# V100 lacks native bf16 Tensor Cores; fp16 LoRA (without 4-bit) or 4-bit fp16 compute works smoothly
+use_4bit: false
+precision: "fp16"
+
+lora_r: 16
+lora_alpha: 32
+lora_dropout: 0.05
+lora_target_modules:
+  - q_proj
+  - k_proj
+  - v_proj
+  - o_proj
+  - gate_proj
+  - up_proj
+  - down_proj
+
+max_seq_len: 1536
+num_train_epochs: 3
+per_device_train_batch_size: 2
+per_device_eval_batch_size: 2
+gradient_accumulation_steps: 8
+learning_rate: 1.2e-4
+weight_decay: 0.01
+warmup_ratio: 0.08
+lr_scheduler_type: "cosine"
+max_grad_norm: 1.0
+gradient_checkpointing: true
+assistant_only_loss: true
+logging_steps: 5
+eval_steps: 20
+save_steps: 20
+seed: 42

@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "factcheck-slm-lora"
+version = "0.1.0"
+description = "End-to-End QLoRA/LoRA Fine-Tuning, Anti-Sycophancy Evaluation & Private vLLM Deployment for Brand Fact-Checking SLMs"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+dependencies = [
+    "pydantic>=2.7.0",
+    "pyyaml>=6.0.1",
+    "httpx>=0.27.0",
+]
+
+[project.optional-dependencies]
+train = [
+    "torch>=2.3.0",
+    "transformers>=4.45.0",
+    "datasets>=2.20.0",
+    "peft>=0.13.0",
+    "trl>=0.11.0",
+    "accelerate>=0.34.0",
+    "bitsandbytes>=0.44.0",
+    "safetensors>=0.4.4",
+    "sentencepiece>=0.2.0",
+]
+serve = [
+    "vllm>=0.6.3",
+    "openai>=1.50.0",
+]
+dev = [
+    "pytest>=8.3.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
