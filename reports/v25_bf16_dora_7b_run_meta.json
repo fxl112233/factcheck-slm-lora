@@ -1,0 +1,17 @@
+{
+  "training_seconds": 6398.604,
+  "peak_gpu_memory_mib": 19252.05,
+  "train_samples": 828,
+  "val_samples": 160,
+  "use_4bit": false,
+  "use_dora": true,
+  "use_rslora": true,
+  "neftune_noise_alpha": 0.0,
+  "final_eval": {
+    "eval_loss": 4.359290323918685e-05,
+    "eval_runtime": 164.3986,
+    "eval_samples_per_second": 0.973,
+    "eval_steps_per_second": 0.973,
+    "epoch": 3.0
+  }
+}

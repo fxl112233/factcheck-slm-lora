@@ -6,7 +6,7 @@ train_file: "data/splits/dpo_train.jsonl"
 val_file: "data/splits/dpo_val.jsonl"
 output_dir: "outputs/v2-dpo-align"
 
-# Quantization & precision (reference-free PEFT DPO: base weights act as implicit ref_model!)
+# Quantization & precision (PEFT DPO uses frozen base or reference adapter weights)
 use_4bit: true
 bnb_4bit_quant_type: "nf4"
 bnb_4bit_use_double_quant: true

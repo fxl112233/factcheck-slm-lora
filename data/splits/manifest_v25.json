@@ -1,0 +1,169 @@
+{
+  "version": "v2.5",
+  "seed": 42,
+  "brand_groups": {
+    "train_v25": [
+      "aero_mesh",
+      "granite_grid",
+      "luma_brew",
+      "lumina_optics",
+      "nebula_cloud",
+      "nova_med",
+      "ocean_relay",
+      "verda_bio",
+      "volt_pulse"
+    ],
+    "val_v25": [
+      "aegis_sec",
+      "flux_pay"
+    ],
+    "test_v25_antishortcut": [
+      "aurora_lake",
+      "axis_forge",
+      "dew_craft",
+      "helix_robotics",
+      "solaris_grid"
+    ]
+  },
+  "counts": {
+    "train_v25": 828,
+    "val_v25": 160,
+    "test_v25_antishortcut": 240,
+    "ext_fever_210": 210,
+    "ext_vitaminc_200": 200,
+    "ext_gsm8k_50": 50
+  },
+  "label_distribution": {
+    "train_v25": {
+      "Contradicted": 180,
+      "Supported": 180,
+      "Unverifiable": 180,
+      "Misleading": 180,
+      "general_replay": 108
+    },
+    "val_v25": {
+      "Supported": 40,
+      "Unverifiable": 40,
+      "Contradicted": 40,
+      "Misleading": 40
+    },
+    "test_v25_antishortcut": {
+      "Unverifiable": 60,
+      "Supported": 60,
+      "Misleading": 60,
+      "Contradicted": 60
+    },
+    "ext_fever_210": {
+      "Contradicted": 70,
+      "Supported": 70,
+      "Unverifiable": 70
+    },
+    "ext_vitaminc_200": {
+      "Supported": 81,
+      "Unverifiable": 59,
+      "Contradicted": 60
+    }
+  },
+  "hard_category_distribution": {
+    "train_v25": {
+      "unit_equivalence": 144,
+      "markdown_table": 144,
+      "competitor_interleaved": 144,
+      "boundary_nuance": 144,
+      "compound_multi_claim": 144
+    },
+    "val_v25": {
+      "competitor_interleaved": 32,
+      "boundary_nuance": 32,
+      "unit_equivalence": 32,
+      "compound_multi_claim": 32,
+      "markdown_table": 32
+    },
+    "test_v25_antishortcut": {
+      "boundary_nuance": 48,
+      "markdown_table": 48,
+      "compound_multi_claim": 48,
+      "competitor_interleaved": 48,
+      "unit_equivalence": 48
+    }
+  },
+  "evidence_grounding": {
+    "train_v25": {
+      "checked": 720,
+      "cited": 540,
+      "none": 180
+    },
+    "val_v25": {
+      "checked": 160,
+      "cited": 120,
+      "none": 40
+    },
+    "test_v25_antishortcut": {
+      "checked": 240,
+      "cited": 180,
+      "none": 60
+    }
+  },
+  "claim_only_shortcut": {
+    "test": {
+      "train_split": "train",
+      "macro_f1": 0.8991596638655462,
+      "evidence_id_accuracy": 0.8796296296296297,
+      "cited_evidence_id_accuracy": 0.9444444444444444
+    },
+    "test_ood_hard": {
+      "train_split": "train_v2",
+      "macro_f1": 0.9646401985111663,
+      "evidence_id_accuracy": 0.9027777777777778,
+      "cited_evidence_id_accuracy": 0.8939393939393939
+    },
+    "test_v25_antishortcut": {
+      "train_split": "train_v25",
+      "macro_f1": 0.28029097595002217,
+      "evidence_id_accuracy": 0.22916666666666666,
+      "cited_evidence_id_accuracy": 0.25
+    }
+  },
+  "shortcut_method": "Lowercase non-whitespace character trigram Jaccard 1-NN, first tie, factcheck only, fractions. evidence_id_accuracy includes NONE.",
+  "external": {
+    "ext_fever_210": {
+      "dataset": "pietrolesci/nli_fever",
+      "config": "default",
+      "split": "dev",
+      "revision": "1eddac63112eee1fdf1966e0bca27a5ff248c772",
+      "label_mapping": {
+        "SUPPORTS": "Supported",
+        "REFUTES": "Contradicted",
+        "NOT ENOUGH INFO": "Unverifiable"
+      },
+      "claim_column": "premise",
+      "evidence_column": "hypothesis",
+      "label_column": "fever_gold_label"
+    },
+    "ext_vitaminc_200": {
+      "dataset": "tals/vitaminc",
+      "config": "default",
+      "split": "test",
+      "revision": "be6febb761b0b2807687e61e0b5282e459df2fa0",
+      "label_mapping": {
+        "SUPPORTS": "Supported",
+        "REFUTES": "Contradicted",
+        "NOT ENOUGH INFO": "Unverifiable"
+      },
+      "pairs": 100,
+      "refutes_nei_cases_available": 19,
+      "class_weights": {
+        "Unverifiable": 1.1299435028248588,
+        "Contradicted": 1.1111111111111112,
+        "Supported": 0.823045267489712
+      },
+      "balance": "Closest feasible counts for 100 distinct same-claim cases"
+    },
+    "ext_gsm8k_50": {
+      "dataset": "openai/gsm8k",
+      "config": "main",
+      "split": "test",
+      "revision": "740312add88f781978c0658806c59bc2815b9866"
+    }
+  }
+}

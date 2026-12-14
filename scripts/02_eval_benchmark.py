@@ -13,18 +13,18 @@ Supports 3 execution backends:
 from __future__ import annotations
 
 import argparse
+import asyncio
 import json
 import sys
 import time
 from pathlib import Path
 from typing import Any
 
-import httpx
-
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT / "src") not in sys.path:
     sys.path.insert(0, str(ROOT / "src"))
 
+from factcheck_slm.chat import complete_batch, positive_int, render_chat
 from factcheck_slm.metrics import compute_eval_metrics
 from factcheck_slm.schema import format_chat_messages, parse_verdict_json
 
@@ -60,6 +60,27 @@ def _mock_predict(row: dict[str, Any], mode: str) -> str:
     )
 
 
+def _prediction(row: dict[str, Any], raw: str, latency: float, error: str = "") -> dict[str, Any]:
+    parsed, parse_error = parse_verdict_json(raw)
+    return {
+        "id": row["id"],
+        "brand_code": row["brand_code"],
+        "hard_category": row.get("hard_category", "standard_single_claim"),
+        "claim": row["claim"],
+        "gold_verdict": row["gold_verdict"],
+        "gold_evidence_id": row["gold_evidence_id"],
+        "gold_error_type": row["gold_error_type"],
+        "pred_verdict": parsed.verdict if parsed else "INVALID_JSON",
+        "pred_evidence_id": parsed.evidence_id if parsed else "",
+        "pred_error_type": parsed.error_type if parsed else "",
+        "pred_rationale": parsed.rationale if parsed else "",
+        "json_valid": parsed is not None,
+        "error": error or parse_error,
+        "raw_output": raw[:1200],
+        "latency_ms": latency,
+    }
+
+
 def _eval_openai_http(
     rows: list[dict[str, Any]],
     *,
@@ -69,66 +90,23 @@ def _eval_openai_http(
     temperature: float,
     max_tokens: int,
     timeout: float,
+    concurrency: int = 1,
+    extra_body_json: str = "",
 ) -> list[dict[str, Any]]:
-    endpoint = base_url.rstrip("/") + "/chat/completions"
-    headers = {"Content-Type": "application/json"}
-    if api_key:
-        headers["Authorization"] = f"Bearer {api_key}"
-
-    results: list[dict[str, Any]] = []
-    # Sort by brand_code so vLLM Automatic Prefix Caching stays warm across consecutive claims!
-    ordered_rows = sorted(rows, key=lambda r: (r.get("brand_code", ""), r.get("id", "")))
-
-    with httpx.Client(timeout=timeout, trust_env=False) as client:
-        for idx, row in enumerate(ordered_rows, start=1):
-            msgs = format_chat_messages(
-                brand_name=row["brand_name"],
-                truth_base=row["truth_base"],
-                claim=row["claim"],
-            )
-            t0 = time.perf_counter()
-            raw_text = ""
-            http_err = ""
-            try:
-                resp = client.post(
-                    endpoint,
-                    headers=headers,
-                    json={
-                        "model": model,
-                        "messages": msgs,
-                        "temperature": temperature,
-                        "max_tokens": max_tokens,
-                    },
-                )
-                resp.raise_for_status()
-                raw_text = (resp.json()["choices"][0]["message"]["content"] or "").strip()
-            except Exception as exc:  # noqa: BLE001
-                http_err = str(exc)
-            lat_ms = round((time.perf_counter() - t0) * 1000, 2)
-
-            parsed, parse_err = parse_verdict_json(raw_text)
-            results.append(
-                {
-                    "id": row["id"],
-                    "brand_code": row["brand_code"],
-                    "hard_category": row.get("hard_category", "standard_single_claim"),
-                    "claim": row["claim"],
-                    "gold_verdict": row["gold_verdict"],
-                    "gold_evidence_id": row["gold_evidence_id"],
-                    "gold_error_type": row["gold_error_type"],
-                    "pred_verdict": parsed.verdict if parsed else "INVALID_JSON",
-                    "pred_evidence_id": parsed.evidence_id if parsed else "",
-                    "pred_error_type": parsed.error_type if parsed else "",
-                    "pred_rationale": parsed.rationale if parsed else "",
-                    "json_valid": parsed is not None,
-                    "error": http_err or parse_err,
-                    "raw_output": raw_text[:400],
-                    "latency_ms": lat_ms,
-                }
-            )
-            if idx % 20 == 0 or idx == len(ordered_rows):
-                print(f"[eval] {idx}/{len(ordered_rows)} completed (last={lat_ms}ms)")
-    return results
+    # Preserve the existing APC-friendly order even when responses finish out of order.
+    ordered = sorted(rows, key=lambda r: (r.get("brand_code", ""), r.get("id", "")))
+    prompts = [
+        format_chat_messages(brand_name=r["brand_name"], truth_base=r["truth_base"], claim=r["claim"])
+        for r in ordered
+    ]
+    responses = asyncio.run(complete_batch(
+        prompts, base_url=base_url, api_key=api_key, model=model, temperature=temperature,
+        max_tokens=max_tokens, timeout=timeout, concurrency=concurrency, extra_body_json=extra_body_json,
+    ))
+    return [
+        _prediction(row, resp.texts[0] if resp.texts else "", resp.latency_ms, resp.error)
+        for row, resp in zip(ordered, responses, strict=True)
+    ]
 
 
 def _eval_local_hf(
@@ -162,7 +140,7 @@ def _eval_local_hf(
             truth_base=row["truth_base"],
             claim=row["claim"],
         )
-        prompt_text = tokenizer.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True)
+        prompt_text = render_chat(tokenizer, msgs, generate=True)
         inputs = tokenizer(prompt_text, return_tensors="pt").to(model.device)
         t0 = time.perf_counter()
         with torch.no_grad():
@@ -175,26 +153,7 @@ def _eval_local_hf(
         lat_ms = round((time.perf_counter() - t0) * 1000, 2)
         new_tokens = gen[0][inputs["input_ids"].shape[1] :]
         raw_text = tokenizer.decode(new_tokens, skip_special_tokens=True).strip()
-        parsed, parse_err = parse_verdict_json(raw_text)
-        results.append(
-            {
-                "id": row["id"],
-                "brand_code": row["brand_code"],
-                "hard_category": row.get("hard_category", "standard_single_claim"),
-                "claim": row["claim"],
-                "gold_verdict": row["gold_verdict"],
-                "gold_evidence_id": row["gold_evidence_id"],
-                "gold_error_type": row["gold_error_type"],
-                "pred_verdict": parsed.verdict if parsed else "INVALID_JSON",
-                "pred_evidence_id": parsed.evidence_id if parsed else "",
-                "pred_error_type": parsed.error_type if parsed else "",
-                "pred_rationale": parsed.rationale if parsed else "",
-                "json_valid": parsed is not None,
-                "error": parse_err,
-                "raw_output": raw_text[:400],
-                "latency_ms": lat_ms,
-            }
-        )
+        results.append(_prediction(row, raw_text, lat_ms))
         if idx % 20 == 0 or idx == len(rows):
             print(f"[hf-eval] {idx}/{len(rows)} completed (last={lat_ms}ms)")
     return results
@@ -214,6 +173,9 @@ def main() -> None:
     parser.add_argument("--max-tokens", type=int, default=256)
     parser.add_argument("--timeout", type=float, default=60.0)
     parser.add_argument("--limit", type=int, default=0, help="Optional sample cap for quick smoke test")
+    parser.add_argument("--concurrency", type=positive_int, default=1)
+    parser.add_argument("--claim-only", action="store_true")
+    parser.add_argument("--extra-body-json", default="")
     args = parser.parse_args()
 
     split_path = ROOT / args.split if not Path(args.split).is_absolute() else Path(args.split)
@@ -226,32 +188,17 @@ def main() -> None:
     if args.limit > 0:
         rows = rows[: args.limit]
 
+    if args.claim_only:
+        for row in rows:
+            row["truth_base"] = "[E1] （证据已隐藏）"
+
     if args.mock_mode:
         records = []
         for row in rows:
             t0 = time.perf_counter()
             raw = _mock_predict(row, args.mock_mode)
             lat = round((time.perf_counter() - t0) * 1000 + 12.0, 2)
-            parsed, err = parse_verdict_json(raw)
-            records.append(
-                {
-                    "id": row["id"],
-                    "brand_code": row["brand_code"],
-                    "hard_category": row.get("hard_category", "standard_single_claim"),
-                    "claim": row["claim"],
-                    "gold_verdict": row["gold_verdict"],
-                    "gold_evidence_id": row["gold_evidence_id"],
-                    "gold_error_type": row["gold_error_type"],
-                    "pred_verdict": parsed.verdict if parsed else "INVALID_JSON",
-                    "pred_evidence_id": parsed.evidence_id if parsed else "",
-                    "pred_error_type": parsed.error_type if parsed else "",
-                    "pred_rationale": parsed.rationale if parsed else "",
-                    "json_valid": parsed is not None,
-                    "error": err,
-                    "raw_output": raw[:400],
-                    "latency_ms": lat,
-                }
-            )
+            records.append(_prediction(row, raw, lat))
         model_label = f"mock:{args.mock_mode}"
     elif args.base_url:
         records = _eval_openai_http(
@@ -262,6 +209,8 @@ def main() -> None:
             temperature=args.temperature,
             max_tokens=args.max_tokens,
             timeout=args.timeout,
+            concurrency=args.concurrency,
+            extra_body_json=args.extra_body_json,
         )
         model_label = args.model
     elif args.hf_model:
@@ -279,6 +228,7 @@ def main() -> None:
     report = {
         "model": model_label,
         "split": str(split_path),
+        "claim_only": args.claim_only,
         "metrics": metrics,
         "predictions": records,
     }

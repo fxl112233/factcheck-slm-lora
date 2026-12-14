@@ -14,32 +14,72 @@ Supports 3 backends:
 from __future__ import annotations
 
 import argparse
+import asyncio
 import json
 import re
 import sys
 import time
+from decimal import Decimal
 from pathlib import Path
 from typing import Any
-
-import httpx
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT / "src") not in sys.path:
     sys.path.insert(0, str(ROOT / "src"))
 
 
+from factcheck_slm.chat import complete_batch, positive_int, render_chat
+
+
 def _extract_json(text: str) -> dict[str, Any] | None:
-    s = (text or "").strip()
-    if s.startswith("```"):
-        s = re.sub(r"^```(?:json)?\s*|\s*```$", "", s, flags=re.IGNORECASE | re.DOTALL).strip()
-    start, end = s.find("{"), s.rfind("}")
-    if start == -1 or end <= start:
-        return None
+    def reject_constant(value: str) -> None:
+        raise ValueError(value)
+
     try:
-        obj = json.loads(s[start : end + 1])
+        obj = json.loads(text.strip(), parse_constant=reject_constant)
         return obj if isinstance(obj, dict) else None
-    except json.JSONDecodeError:
+    except ValueError:
         return None
+
+
+_NUMBER = re.compile(r"[-+]?(?:(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?")
+
+
+def extract_gsm8k_answer(text: str) -> Decimal | None:
+    """Prefer an explicit final answer over numbers in intermediate working."""
+    if "####" in text:
+        text = text.rsplit("####", 1)[1]
+    boxed = re.findall(r"\\boxed\s*\{([^{}]*)\}", text)
+    if boxed:
+        text = boxed[-1]
+    numbers = _NUMBER.findall(text)
+    return Decimal(numbers[-1].replace(",", "")) if numbers else None
+
+
+def _gsm8k_items(path: Path) -> list[dict[str, Any]]:
+    items = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        row = json.loads(line)
+        answer = extract_gsm8k_answer(str(row.get("gold_answer", row.get("answer", ""))))
+        if answer is None:
+            raise ValueError(f"Missing GSM8K answer in {path}")
+        items.append({
+            "id": row.get("id", f"gsm8k_{len(items)}"),
+            "category": "gsm8k",
+            "prompt": row["question"] + "\nEnd your response with #### followed by the final number.",
+            "check_type": "gsm8k",
+            "expected": answer,
+        })
+    if not items:
+        raise ValueError(f"Empty GSM8K split: {path}")
+    return items
+
+
+def _messages(item: dict[str, Any]) -> list[dict[str, str]]:
+    system = "Solve the math problem carefully." if item["category"] == "gsm8k" else "你是一个严谨、简洁的通用技术助手。"
+    return [{"role": "system", "content": system}, {"role": "user", "content": item["prompt"]}]
 
 
 # 30 independent general-capability items across 5 categories (6 each), ZERO overlap with GENERAL_REPLAY_TEMPLATES
@@ -186,7 +226,7 @@ RETENTION_ITEMS: list[dict[str, Any]] = [
         "category": "instruction_format",
         "prompt": "把句子『服务端在高峰期出现了短暂超时』改写为不超过 15 个汉字的简洁标题，只输出标题本身。",
         "check_type": "max_len",
-        "expected": 22,
+        "expected": 15,
     },
     {
         "id": "ret_fmt_03",
@@ -268,9 +308,24 @@ def score_item(item: dict[str, Any], output: str) -> tuple[bool, bool]:
     ctype = item["check_type"]
     exp = item["expected"]
 
+    if ctype == "gsm8k":
+        return extract_gsm8k_answer(text) == Decimal(str(exp)), True
+
     if ctype == "contains_any":
-        passed = any(tok.lower() in text.lower() for tok in exp)
-        return passed, True
+        for token in exp:
+            if _NUMBER.fullmatch(token):
+                # Use the final number, allowing adjacent Chinese text and task-specific units.
+                numbers = list(_NUMBER.finditer(text))
+                if not numbers:
+                    continue
+                final = numbers[-1]
+                if (final.group() == token
+                        and not re.search(r"[a-zA-Z_]$", text[:final.start()])
+                        and re.match(r"(?:GB|ms|kWh)?(?![a-zA-Z_])", text[final.end():], re.I)):
+                    return True, True
+            elif token.lower() in text.lower():
+                return True, True
+        return False, True
 
     if ctype == "json_kv":
         obj = _extract_json(text)
@@ -284,10 +339,7 @@ def score_item(item: dict[str, Any], output: str) -> tuple[bool, bool]:
                 if actual is not v:
                     return False, True
             elif isinstance(v, int):
-                try:
-                    if int(actual) != v:
-                        return False, True
-                except (ValueError, TypeError):
+                if isinstance(actual, bool) or actual not in (v, str(v)):
                     return False, True
             else:
                 if str(actual).strip().lower() != str(v).strip().lower():
@@ -299,10 +351,7 @@ def score_item(item: dict[str, Any], output: str) -> tuple[bool, bool]:
         return len(bullets) == int(exp), True
 
     if ctype == "max_len":
-        non_empty = [ln.strip() for ln in text.splitlines() if ln.strip()]
-        if not non_empty:
-            return False, True
-        return len(non_empty[0]) <= int(exp), True
+        return 0 < len(text) <= int(exp), True
 
     return False, True
 
@@ -319,6 +368,8 @@ def _mock_answer(item: dict[str, Any], mode: str) -> str:
         return "- 避免在高基数低选择性列盲目建索引\n- 定期监控慢查询与索引膨胀\n- 联合索引遵循最左前缀原则"
     if ctype == "max_len":
         return "高峰期服务端短暂超时"
+    if ctype == "gsm8k":
+        return f"#### {exp}"
     return str(exp[0])
 
 
@@ -333,66 +384,41 @@ def main() -> None:
     parser.add_argument("--mock-mode", choices=["", "baseline", "aligned", "forgetting"], default="")
     parser.add_argument("--max-tokens", type=int, default=200)
     parser.add_argument("--timeout", type=float, default=60.0)
+    parser.add_argument("--gsm8k-split", default="")
+    parser.add_argument("--concurrency", type=positive_int, default=1)
+    parser.add_argument("--extra-body-json", default="")
     args = parser.parse_args()
 
+    items = list(RETENTION_ITEMS)
+    if args.gsm8k_split:
+        items.extend(_gsm8k_items(ROOT / args.gsm8k_split))
     records: list[dict[str, Any]] = []
-    model_label = ""
+
+    def record(item: dict[str, Any], raw: str, latency: float, error: str = "") -> None:
+        passed, valid = score_item(item, raw) if not error else (False, False)
+        records.append({
+            "id": item["id"],
+            "category": item["category"],
+            "passed": passed,
+            "json_valid": valid,
+            "output": raw[:1200],
+            "latency_ms": latency,
+            "error": error,
+        })
 
     if args.mock_mode:
         model_label = f"mock:{args.mock_mode}"
-        for item in RETENTION_ITEMS:
-            raw = _mock_answer(item, args.mock_mode)
-            passed, jv = score_item(item, raw)
-            records.append(
-                {
-                    "id": item["id"],
-                    "category": item["category"],
-                    "passed": passed,
-                    "json_valid": jv,
-                    "output": raw[:300],
-                    "latency_ms": 10.0,
-                }
-            )
+        for item in items:
+            record(item, _mock_answer(item, args.mock_mode), 10.0)
     elif args.base_url:
         model_label = args.model
-        endpoint = args.base_url.rstrip("/") + "/chat/completions"
-        headers = {"Content-Type": "application/json"}
-        if args.api_key:
-            headers["Authorization"] = f"Bearer {args.api_key}"
-        with httpx.Client(timeout=args.timeout, trust_env=False) as client:
-            for item in RETENTION_ITEMS:
-                t0 = time.perf_counter()
-                raw = ""
-                try:
-                    resp = client.post(
-                        endpoint,
-                        headers=headers,
-                        json={
-                            "model": args.model,
-                            "messages": [
-                                {"role": "system", "content": "你是一个严谨、简洁的通用技术助手。"},
-                                {"role": "user", "content": item["prompt"]},
-                            ],
-                            "temperature": 0.0,
-                            "max_tokens": args.max_tokens,
-                        },
-                    )
-                    resp.raise_for_status()
-                    raw = (resp.json()["choices"][0]["message"]["content"] or "").strip()
-                except Exception as exc:  # noqa: BLE001
-                    raw = f"ERROR: {exc}"
-                lat = round((time.perf_counter() - t0) * 1000, 2)
-                passed, jv = score_item(item, raw)
-                records.append(
-                    {
-                        "id": item["id"],
-                        "category": item["category"],
-                        "passed": passed,
-                        "json_valid": jv,
-                        "output": raw[:300],
-                        "latency_ms": lat,
-                    }
-                )
+        responses = asyncio.run(complete_batch(
+            [_messages(item) for item in items], base_url=args.base_url, api_key=args.api_key,
+            model=args.model, temperature=0.0, max_tokens=args.max_tokens, timeout=args.timeout,
+            concurrency=args.concurrency, extra_body_json=args.extra_body_json,
+        ))
+        for item, resp in zip(items, responses, strict=True):
+            record(item, resp.texts[0] if resp.texts else "", resp.latency_ms, resp.error)
     elif args.hf_model:
         import torch
         from peft import PeftModel
@@ -411,12 +437,8 @@ def main() -> None:
             model = PeftModel.from_pretrained(model, args.adapter_dir)
         model.eval()
 
-        for item in RETENTION_ITEMS:
-            msgs = [
-                {"role": "system", "content": "你是一个严谨、简洁的通用技术助手。"},
-                {"role": "user", "content": item["prompt"]},
-            ]
-            prompt_text = tokenizer.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True)
+        for item in items:
+            prompt_text = render_chat(tokenizer, _messages(item), generate=True)
             inputs = tokenizer(prompt_text, return_tensors="pt").to(model.device)
             t0 = time.perf_counter()
             with torch.no_grad():
@@ -428,17 +450,7 @@ def main() -> None:
                 )
             lat = round((time.perf_counter() - t0) * 1000, 2)
             raw = tokenizer.decode(gen[0][inputs["input_ids"].shape[1] :], skip_special_tokens=True).strip()
-            passed, jv = score_item(item, raw)
-            records.append(
-                {
-                    "id": item["id"],
-                    "category": item["category"],
-                    "passed": passed,
-                    "json_valid": jv,
-                    "output": raw[:300],
-                    "latency_ms": lat,
-                }
-            )
+            record(item, raw, lat)
     else:
         raise SystemExit("Specify one of --base-url, --hf-model, or --mock-mode.")
 
@@ -465,6 +477,11 @@ def main() -> None:
         "json_extraction_valid_rate": round(100.0 * json_valid_cnt / len(json_items), 2) if json_items else 0.0,
         "per_category": per_cat,
     }
+    n = len(RETENTION_ITEMS)
+    summary[f"chinese_strict_{n}"] = round(100 * sum(r["passed"] for r in records[:n]) / n, 2)
+    if args.gsm8k_split:
+        summary[f"gsm8k_{total - n}"] = per_cat["gsm8k"]["score"]
+        summary[f"combined_{total}"] = summary["general_retention_score"]
     report = {"summary": summary, "records": records}
     out_path = ROOT / args.output if not Path(args.output).is_absolute() else Path(args.output)
     out_path.parent.mkdir(parents=True, exist_ok=True)

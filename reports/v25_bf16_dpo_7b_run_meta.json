@@ -1,0 +1,25 @@
+{
+  "training_seconds": 2217.973,
+  "peak_gpu_memory_mib": 16368.01,
+  "train_pairs": 537,
+  "val_pairs": 111,
+  "beta": 0.1,
+  "final_eval": {
+    "eval_loss": 1.7567496968240448e-07,
+    "eval_runtime": 81.4199,
+    "eval_samples_per_second": 1.363,
+    "eval_steps_per_second": 1.363,
+    "eval_entropy": 0.061753481525827096,
+    "eval_num_tokens": 1688316.0,
+    "eval_logits/chosen": 0.31986234440752187,
+    "eval_logits/rejected": 0.20024215838218667,
+    "eval_mean_token_accuracy": 0.9380659407323545,
+    "eval_rewards/chosen": -2.5073372298130043,
+    "eval_rewards/rejected": -31.302225216014964,
+    "eval_rewards/accuracies": 1.0,
+    "eval_rewards/margins": 28.79488804963258,
+    "eval_logps/chosen": -25.075626567945825,
+    "eval_logps/rejected": -450.2516916635874,
+    "epoch": 2.0
+  }
+}

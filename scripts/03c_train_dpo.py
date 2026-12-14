@@ -5,8 +5,8 @@ Trains a low-LR preference-alignment LoRA adapter on top of the Stage-1 merged S
 using `(prompt, chosen, rejected)` pairs mined strictly from Train/Val brands.
 
 Key engineering features:
-1. Reference-Free PEFT DPO (`ref_model=None` with `PeftModel`): TRL disables the LoRA adapter
-   internally to obtain exact reference-policy logprobs, avoiding loading a second 7B model in VRAM.
+1. PEFT DPO with `ref_model=None` uses frozen reference weights. TRL 1.20 copies a pre-wrapped
+   adapter into a reference adapter. Older versions can use the frozen base with LoRA disabled.
 2. Version-Safe TRL/PEFT/Transformers Compatibility: inspects `DPOConfig` and `DPOTrainer`
    signatures dynamically so the same script runs cleanly on `trl 0.12` through `trl 1.20+`.
 3. Structured Telemetry (`dpo_metrics.jsonl` + `dpo_run_meta.json`): tracks `loss`, `eval_loss`,
@@ -31,6 +31,9 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT / "src") not in sys.path:
     sys.path.insert(0, str(ROOT / "src"))
+
+
+from factcheck_slm.chat import render_chat
 
 
 def _load_jsonl(path: Path) -> list[dict[str, Any]]:
@@ -106,9 +109,7 @@ def main() -> None:
     def _to_dpo_records(rows: list[dict[str, Any]]) -> list[dict[str, str]]:
         recs: list[dict[str, str]] = []
         for r in rows:
-            prompt_str = tokenizer.apply_chat_template(
-                r["prompt_messages"], tokenize=False, add_generation_prompt=True
-            )
+            prompt_str = render_chat(tokenizer, r["prompt_messages"], generate=True)
             recs.append(
                 {
                     "prompt": prompt_str,
@@ -132,7 +133,7 @@ def main() -> None:
 
     model = AutoModelForCausalLM.from_pretrained(
         cfg["model_name_or_path"],
-        quantization_config=quant_cfg,
+        **({"quantization_config": quant_cfg} if quant_cfg is not None else {}),
         dtype=compute_dtype,
         device_map={"": 0} if torch.cuda.device_count() == 1 else "auto",
         trust_remote_code=True,
@@ -181,10 +182,12 @@ def main() -> None:
 
     dpo_cfg_params = inspect.signature(DPOConfig.__init__).parameters
     eval_key = "eval_strategy" if "eval_strategy" in dpo_cfg_params else "evaluation_strategy"
+    raw_loss_type = cfg.get("loss_type", "sigmoid")
+    loss_type_val = list(raw_loss_type) if isinstance(raw_loss_type, list) else str(raw_loss_type)
     raw_dpo_kwargs: dict[str, Any] = {
         "output_dir": str(out_dir),
         "beta": float(cfg.get("beta", 0.1)),
-        "loss_type": str(cfg.get("loss_type", "sigmoid")),
+        "loss_type": loss_type_val,
         "max_length": int(cfg.get("max_length", 1536)),
         "max_prompt_length": int(cfg.get("max_prompt_length", 1280)),
         "num_train_epochs": float(cfg.get("num_train_epochs", 2)),
@@ -213,6 +216,8 @@ def main() -> None:
         "seed": int(cfg.get("seed", 42)),
         "remove_unused_columns": False,
     }
+    if cfg.get("loss_weights") is not None:
+        raw_dpo_kwargs["loss_weights"] = [float(w) for w in cfg["loss_weights"]]
     filtered_dpo_kwargs = {k: v for k, v in raw_dpo_kwargs.items() if k in dpo_cfg_params}
     dpo_args = DPOConfig(**filtered_dpo_kwargs)
 
@@ -254,7 +259,7 @@ def main() -> None:
     print(f"[dpo-training] {summary}")
 
     adapter_dir = out_dir / "final_dpo_adapter"
-    model.save_pretrained(str(adapter_dir))
+    model.save_pretrained(str(adapter_dir), selected_adapters=["default"])
     tokenizer.save_pretrained(str(adapter_dir))
     print(f"[done] Saved best DPO LoRA adapter to {adapter_dir}")
     print(f"[done] Saved DPO telemetry to {metrics_jsonl}")

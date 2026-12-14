@@ -32,6 +32,9 @@ if str(ROOT / "src") not in sys.path:
     sys.path.insert(0, str(ROOT / "src"))
 
 
+from factcheck_slm.chat import render_chat
+
+
 def load_config(config_path: Path) -> dict[str, Any]:
     return yaml.safe_load(config_path.read_text(encoding="utf-8"))
 
@@ -43,8 +46,8 @@ def _load_jsonl(path: Path) -> list[dict[str, Any]]:
 def build_masked_example(tokenizer: Any, messages: list[dict[str, str]], *, max_seq_len: int, assistant_only: bool) -> dict[str, list[int]]:
     """Tokenize ChatML messages and mask prompt tokens with `-100` when `assistant_only=True`."""
     prompt_msgs = [m for m in messages if m["role"] != "assistant"]
-    full_text = tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=False)
-    prompt_text = tokenizer.apply_chat_template(prompt_msgs, tokenize=False, add_generation_prompt=True)
+    full_text = render_chat(tokenizer, messages, generate=False)
+    prompt_text = render_chat(tokenizer, prompt_msgs, generate=True)
 
     full_ids = tokenizer(full_text, truncation=True, max_length=max_seq_len, add_special_tokens=False)["input_ids"]
     prompt_ids = tokenizer(prompt_text, truncation=True, max_length=max_seq_len, add_special_tokens=False)["input_ids"]
@@ -141,7 +144,7 @@ def main() -> None:
 
     model = AutoModelForCausalLM.from_pretrained(
         cfg["model_name_or_path"],
-        quantization_config=quant_cfg,
+        **({"quantization_config": quant_cfg} if quant_cfg is not None else {}),
         dtype=compute_dtype,
         device_map={"": 0} if torch.cuda.device_count() == 1 else "auto",
         trust_remote_code=True,

@@ -1,0 +1,48 @@
+{
+  "zero_test_brand_leakage_verified": true,
+  "forbidden_test_brands": [
+    "aurora_lake",
+    "axis_forge",
+    "dew_craft",
+    "helix_robotics",
+    "solaris_grid"
+  ],
+  "dpo_train_count": 537,
+  "dpo_val_count": 111,
+  "train_sources": {
+    "on_policy_mistake": 537
+  },
+  "val_sources": {
+    "on_policy_mistake": 111
+  },
+  "train_traps": {
+    "pred=Contradicted_gold=Supported": 14,
+    "pred=Misleading_gold=Unverifiable": 123,
+    "pred=Contradicted_gold=Misleading": 27,
+    "pred=Misleading_gold=Contradicted": 116,
+    "pred=Misleading_gold=Supported": 40,
+    "wrong_error_type": 61,
+    "wrong_evidence": 87,
+    "pred=Supported_gold=Unverifiable": 35,
+    "pred=Contradicted_gold=Unverifiable": 22,
+    "pred=Unverifiable_gold=Contradicted": 2,
+    "pred=Supported_gold=Misleading": 7,
+    "pred=Unverifiable_gold=Misleading": 2,
+    "pred=Unverifiable_gold=Supported": 1
+  },
+  "train_brands": [
+    "aero_mesh",
+    "granite_grid",
+    "luma_brew",
+    "lumina_optics",
+    "nebula_cloud",
+    "nova_med",
+    "ocean_relay",
+    "verda_bio",
+    "volt_pulse"
+  ],
+  "val_brands": [
+    "aegis_sec",
+    "flux_pay"
+  ]
+}
