@@ -1,0 +1,35 @@
+﻿{
+  "total_samples": 297,
+  "file": "shadow_eval/real_shadow_eval_400.jsonl",
+  "file_size_kb": 1404.6,
+  "elapsed_seconds": 439.4,
+  "by_brand": {
+    "baishan": 45,
+    "jianxingkeji": 84,
+    "songliang": 83,
+    "vipcake": 32,
+    "xinkongan": 53
+  },
+  "by_channel": {
+    "元宝": 67,
+    "百度": 74,
+    "豆包": 66,
+    "千问": 72,
+    "DeepSeek": 18
+  },
+  "by_category": {
+    "real_markdown_table": 73,
+    "real_replay_paragraph": 224
+  },
+  "truth_base_chars": {
+    "min": 188,
+    "avg": 1446.1,
+    "max": 1829
+  },
+  "claim_chars": {
+    "min": 46,
+    "avg": 257.6,
+    "max": 579
+  }
+}
+
