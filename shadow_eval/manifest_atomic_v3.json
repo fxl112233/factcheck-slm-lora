@@ -1,0 +1,37 @@
+{
+  "version": "v3_atomic_decomposition",
+  "dropped_false_alias_passages": 10,
+  "parent_passages": 118,
+  "total_atomic_claims": 383,
+  "avg_claims_per_passage": 3.25,
+  "file_size_kb": 1312.8,
+  "elapsed_seconds": 368.6,
+  "by_brand_claims": {
+    "baishan": 61,
+    "jianxingkeji": 102,
+    "songliang": 96,
+    "vipcake": 45,
+    "xinkongan": 79
+  },
+  "by_brand_parents": {
+    "baishan": 20,
+    "jianxingkeji": 30,
+    "songliang": 30,
+    "vipcake": 14,
+    "xinkongan": 24
+  },
+  "retrieval_modes": {
+    "per_claim_top4": 377,
+    "fallback_parent": 6
+  },
+  "claim_chars": {
+    "min": 17,
+    "avg": 48.4,
+    "max": 148
+  },
+  "truth_base_chars": {
+    "min": 226,
+    "avg": 1322.3,
+    "max": 1801
+  }
+}
