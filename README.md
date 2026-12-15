@@ -19,7 +19,7 @@
 - **无灾难性遗忘（80 题独立通用门禁反升）**：在与训练集回放零重叠的 **30 道严格中文指令 + 50 道真实 GSM8K 测试题** 上，通过率从 Base `60.00%` 提升至 **`82.50%`**（GSM8K `48% → 78%`）。
 - **私有化 vLLM 原生 FP8 + Prefix Caching 极速无损推理**：同引擎对照下 BF16 与原生 FP8 在 240 条 OOD 集上 **`raw_output` 逐字 0 差异**，稳态显存降低 **`21.5%`**；并发 `c=16` 下 APC 前缀命中 **`98.71%`**，TTFT P95 由 **`1392.71 ms` 降至 `124.46 ms`（-91.1%）**，输出吞吐由 `220.55` 跃升至 **`581.55 TPS`（2.64×）**，单千次请求算力仅 **`77.44 GPU·s`**（不到 14B FP8 `148.47 GPU·s` 的一半）。
 
-> 完整实验记录、逐例失效分析与原始 JSON 评测日志见：[`reports/V25_GPU_RUN_SUMMARY.md`](reports/V25_GPU_RUN_SUMMARY.md)（v2.5 完整报告）、[`reports/v25_ablation_antishortcut.md`](reports/v25_ablation_antishortcut.md)、[`reports/v25_ablation_fever.md`](reports/v25_ablation_fever.md)、[`reports/v25_ablation_vitaminc.md`](reports/v25_ablation_vitaminc.md)，以及 v1 历史基线 [`reports/GPU_RUN_SUMMARY.md`](reports/GPU_RUN_SUMMARY.md)。
+> 完整实验记录、逐例失效分析与全链路架构复盘见：[`ARCHITECTURE.md`](ARCHITECTURE.md)（全链路架构与难点复盘）、[`reports/V25_GPU_RUN_SUMMARY.md`](reports/V25_GPU_RUN_SUMMARY.md)（v2.5 完整报告）、[`shadow_eval/reports_atomic_v3/atomic_ablation_summary.md`](shadow_eval/reports_atomic_v3/atomic_ablation_summary.md)（v3.0 真实多渠道原子拆分 A/B 报告）、[`reports/v25_ablation_antishortcut.md`](reports/v25_ablation_antishortcut.md)，以及 v1 历史基线 [`reports/GPU_RUN_SUMMARY.md`](reports/GPU_RUN_SUMMARY.md)。
 
 ---
 
@@ -86,6 +86,20 @@ flowchart LR
 | `14B 原生 FP8` + APC ON | 22,788 | 122.25 | 219.47 | 41.12 | 335.87 | 6.74 | 148.47 | 98.71% |
 
 - **同引擎无损复核**：同一合并模型在 vLLM 下以 BF16 vs 原生 FP8 推理 `test_v25_antishortcut.jsonl`（240 条），逐条比对 `raw_output` **差异为 0 条**（0.00 pp 损失）。
+
+### 3.5 v3.0 真实多渠道影子验证与原子声明拆分 A/B 消融（`shadow_eval/`）
+
+为验证实验室指标在真实多渠道脏文本（豆包 / 百度 / 千问 / 元宝 / DeepSeek）上的泛化边界，额外构建了 **297 条整段影子对照**（[`shadow_eval/reports/shadow_summary.md`](shadow_eval/reports/shadow_summary.md)）与 **118 条对齐父段 → 383 条原子声明 A/B 消融**（[`shadow_eval/reports_atomic_v3/atomic_ablation_summary.md`](shadow_eval/reports_atomic_v3/atomic_ablation_summary.md)）：
+
+| 模型 | 模式 (`N=118` 同样本父段落) | Supported | Contradicted | Misleading | Unverifiable 占比 ↓ | 综合告警率 (C+M) |
+|---|---|---:|---:|---:|---:|---:|
+| **`7B-DoRA+RPO`** | Before（整段直出） | 26 (22.03%) | 4 | 10 | 66.10% | 11.86% |
+| **`7B-DoRA+RPO`** | **After（原子拆分 + 逐条检索聚合）** | **52 (44.07%)** | **12（3×）** | 1 | **44.92%（-21.18 pp）** | **11.02%（稳住低误报）** |
+| `7B-SFT-Mistakes` | Before → After | 56 → 77 | 0 → 4 | 4 → 2 | 49.15% → 29.66% | 3.39% → 5.08% |
+| `Base-7B` | Before → After | 9 → 22 | 9 → 29 | 74 → 59 | 19.49% → 6.78% | 70.34% → **74.58%（告警风暴）** |
+| `Qwen3-14B` | Before → After | 8 → 12 | 20 → 32 | 59 → 70 | 26.27% → 3.39% | 66.95% → **86.44%（告警风暴）** |
+
+- **核心工程洞察**：真实流量验证了 `7B-DoRA+RPO` 显著优于 `7B-SFT-Mistakes`（后者在 297 条整段上仅报出 1 条 `Contradicted`），并彻底避免了原生 7B/14B 高达 66%–86% 的误报告警风暴；同时引入原子声明拆分后有效核验率翻倍、硬冲突检出翻 3 倍，并定位到线上拆句需由“轻量 LLM 主语感知拆句”替代纯正则硬切以杜绝转置表格主语错绑。
 
 ---
 
@@ -169,5 +183,7 @@ factcheck-slm-lora/
 │   ├── 05_serve_vllm.sh              # vLLM + APC + 原生 FP8 私有化推理启动脚本
 │   ├── 06_bench_vllm.py              # SSE 流式 TTFT / TPOT / TPS / APC 并发压测
 │   └── 07_compare_reports.py         # 2 阶段与 N 阶段跨基准消融报表生成器
-└── tests/                            # 36 项离线 CPU 自动化测试（36/36 passed）
+├── ARCHITECTURE.md                   # v1 -> v2.5 -> v3.0 全链路架构与技术难点深度复盘
+├── shadow_eval/                      # v3.0 297 条真实多渠道影子验证 + 383 条原子声明 A/B 消融报告
+├── tests/                            # 36 项离线 CPU 自动化测试（36/36 passed）
 ```
