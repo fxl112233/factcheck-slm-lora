@@ -1,0 +1,40 @@
+model_name_or_path: ./models/Qwen2.5-7B-Instruct
+init_adapter_dir: outputs/v35-sft-cot-coldstart/final_adapter
+train_file: data/splits/train_v25.jsonl
+val_file: data/splits/val_v25.jsonl  # Metadata only. GRPO reads train_file exclusively.
+oversample_categories: {unit_equivalence: 2, competitor_interleaved: 2}
+output_dir: outputs/v35-grpo-coldstart-drgrpo
+system_prompt_mode: cot
+
+loss_type: dr_grpo
+scale_rewards: none
+beta: 0.04
+epsilon: 0.2
+epsilon_high: 0.28
+mask_truncated_completions: true
+num_generations: 8
+num_iterations: 2
+max_completion_length: 320
+temperature: 1.0
+top_p: 1.0
+reward_weights: [1.0, 1.0, 1.0, 1.0, 1.0]
+
+lora_r: 16
+lora_alpha: 32
+lora_dropout: 0.0
+use_rslora: true
+lora_target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+
+# Tuned micro-batch=4 x grad_accum=8 = 32 rollouts/step (~29 GB peak VRAM, safe for shared 48 GB GPU)
+per_device_train_batch_size: 4
+gradient_accumulation_steps: 8
+learning_rate: 8.0e-6
+warmup_ratio: 0.05
+lr_scheduler_type: cosine
+max_grad_norm: 1.0
+num_train_epochs: 1
+max_steps: 120
+logging_steps: 1
+save_steps: 40
+save_total_limit: 1
+seed: 42

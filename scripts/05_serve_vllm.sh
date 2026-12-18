@@ -18,6 +18,9 @@ PORT="${PORT:-8000}"
 GPU_MEM_UTIL="${GPU_MEM_UTIL:-0.85}"
 MAX_MODEL_LEN="${MAX_MODEL_LEN:-4096}"
 DTYPE="${DTYPE:-auto}"
+KV_CACHE_DTYPE="${KV_CACHE_DTYPE:-}"
+TP_SIZE="${TP_SIZE:-}"
+CHUNKED_PREFILL="${CHUNKED_PREFILL:-}"
 QUANTIZATION="${QUANTIZATION:-}"
 LORA_PATH="${LORA_PATH:-}"
 EXTRA_ARGS="${EXTRA_ARGS:-}"
@@ -41,6 +44,16 @@ CMD=(
   --trust-remote-code
 )
 
+if [[ -n "$KV_CACHE_DTYPE" ]]; then
+  CMD+=(--kv-cache-dtype "$KV_CACHE_DTYPE")
+fi
+if [[ -n "$TP_SIZE" ]]; then
+  CMD+=(--tensor-parallel-size "$TP_SIZE")
+fi
+case "$CHUNKED_PREFILL" in
+  on) CMD+=(--enable-chunked-prefill) ;;
+  off) CMD+=(--no-enable-chunked-prefill) ;;
+esac
 if [[ -n "$QUANTIZATION" ]]; then
   CMD+=(--quantization "$QUANTIZATION")
 fi

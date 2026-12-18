@@ -1,0 +1,766 @@
+{
+  "summary": {
+    "model": "factcheck-lora",
+    "total_items": 80,
+    "passed_items": 50,
+    "general_retention_score": 62.5,
+    "json_extraction_valid_rate": 0.0,
+    "per_category": {
+      "arithmetic_unit": {
+        "total": 6,
+        "passed": 6,
+        "score": 100.0
+      },
+      "code_sql": {
+        "total": 6,
+        "passed": 6,
+        "score": 100.0
+      },
+      "grounded_refusal": {
+        "total": 6,
+        "passed": 6,
+        "score": 100.0
+      },
+      "gsm8k": {
+        "total": 50,
+        "passed": 26,
+        "score": 52.0
+      },
+      "instruction_format": {
+        "total": 6,
+        "passed": 6,
+        "score": 100.0
+      },
+      "json_extraction": {
+        "total": 6,
+        "passed": 0,
+        "score": 0.0
+      }
+    },
+    "chinese_strict_30": 80.0,
+    "gsm8k_50": 52.0,
+    "combined_80": 62.5
+  },
+  "records": [
+    {
+      "id": "ret_math_01",
+      "category": "arithmetic_unit",
+      "passed": true,
+      "json_valid": true,
+      "output": "1800",
+      "latency_ms": 150.63,
+      "error": ""
+    },
+    {
+      "id": "ret_math_02",
+      "category": "arithmetic_unit",
+      "passed": true,
+      "json_valid": true,
+      "output": "2 GB",
+      "latency_ms": 83.89,
+      "error": ""
+    },
+    {
+      "id": "ret_math_03",
+      "category": "arithmetic_unit",
+      "passed": true,
+      "json_valid": true,
+      "output": "优化后平均延迟为 \\(400 \\, \\text{ms} \\times (1 - 0.25) = 400 \\, \\text{ms} \\times 0.75 = 300 \\, \\text{ms}\\)。\n\n所以，优化后的平均延迟是 300 ms。",
+      "latency_ms": 1369.56,
+      "error": ""
+    },
+    {
+      "id": "ret_math_04",
+      "category": "arithmetic_unit",
+      "passed": true,
+      "json_valid": true,
+      "output": "首先，计算单台服务器每小时消耗的电量：\n\\[ \\text{单台服务器每小时消耗电量} = \\frac{4.5}{3} = 1.5 \\, \\text{度电} \\]\n\n接着，计算 5 台服务器每小时共消耗的电量：\n\\[ 5 \\times 1.5 = 7.5 \\, \\text{度电} \\]\n\n最后，计算 5 台服务器 2 小时共消耗的电量：\n\\[ 7.5 \\times 2 = 15 \\, \\text{度电} \\]\n\n因此，5 台服务器 2 小时共消耗 15 度电。",
+      "latency_ms": 2762.72,
+      "error": ""
+    },
+    {
+      "id": "ret_math_05",
+      "category": "arithmetic_unit",
+      "passed": true,
+      "json_valid": true,
+      "output": "2.4 kWh",
+      "latency_ms": 121.67,
+      "error": ""
+    },
+    {
+      "id": "ret_math_06",
+      "category": "arithmetic_unit",
+      "passed": true,
+      "json_valid": true,
+      "output": "要计算总共需要多少个批次来处理 1200 条记录，每批处理 16 条，可以使用除法：\n\n\\[ \\text{批次数} = \\frac{\\text{总记录数}}{\\text{每批记录数}} = \\frac{1200}{16} = 75 \\]\n\n因此，恰好需要 75 个批次来处理完所有记录。",
+      "latency_ms": 1696.86,
+      "error": ""
+    },
+    {
+      "id": "ret_json_01",
+      "category": "json_extraction",
+      "passed": false,
+      "json_valid": false,
+      "output": "```json\n{\n  \"city\": \"上海\",\n  \"port\": 9090\n}\n```",
+      "latency_ms": 478.09,
+      "error": ""
+    },
+    {
+      "id": "ret_json_02",
+      "category": "json_extraction",
+      "passed": false,
+      "json_valid": false,
+      "output": "```json\n{\n  \"service\": \"payment-gateway\",\n  \"status\": \"healthy\"\n}\n```",
+      "latency_ms": 459.93,
+      "error": ""
+    },
+    {
+      "id": "ret_json_03",
+      "category": "json_extraction",
+      "passed": false,
+      "json_valid": false,
+      "output": "```json\n{\n  \"owner\": \"林涛\",\n  \"priority\": \"P1\"\n}\n```",
+      "latency_ms": 453.63,
+      "error": ""
+    },
+    {
+      "id": "ret_json_04",
+      "category": "json_extraction",
+      "passed": false,
+      "json_valid": false,
+      "output": "```json\n{\n  \"currency\": \"CNY\",\n  \"amount\": 3280\n}\n```",
+      "latency_ms": 490.43,
+      "error": ""
+    },
+    {
+      "id": "ret_json_05",
+      "category": "json_extraction",
+      "passed": false,
+      "json_valid": false,
+      "output": "```json\n{\n  \"version\": \"v2.4.1\",\n  \"rollback\": false\n}\n```",
+      "latency_ms": 489.62,
+      "error": ""
+    },
+    {
+      "id": "ret_json_06",
+      "category": "json_extraction",
+      "passed": false,
+      "json_valid": false,
+      "output": "```json\n{\n  \"env\": \"staging\",\n  \"replicas\": 4\n}\n```",
+      "latency_ms": 454.91,
+      "error": ""
+    },
+    {
+      "id": "ret_code_01",
+      "category": "code_sql",
+      "passed": true,
+      "json_valid": true,
+      "output": "`[x * 2 for x in [1, 2, 3]]` 的结果是 `[2, 4, 6]`。",
+      "latency_ms": 654.99,
+      "error": ""
+    },
+    {
+      "id": "ret_code_02",
+      "category": "code_sql",
+      "passed": true,
+      "json_valid": true,
+      "output": "在 SQL 查询中，过滤分组后聚合结果的关键字是 `HAVING`。\n\n具体来说，`WHERE` 关键字用于过滤分组前的原始数据行，而 `HAVING` 关键字用于过滤分组后的聚合结果。你的查询中使用了 `GROUP BY dept` 对数据进行分组，并使用 `HAVING COUNT(*) > 5` 来过滤分组后的结果，只保留那些部门员工数大于 5 的分组。",
+      "latency_ms": 1900.8,
+      "error": ""
+    },
+    {
+      "id": "ret_code_03",
+      "category": "code_sql",
+      "passed": true,
+      "json_valid": true,
+      "output": "HTTP 429 状态码表示 \"Too Many Requests\"，表示客户端发送了过多请求。",
+      "latency_ms": 446.34,
+      "error": ""
+    },
+    {
+      "id": "ret_code_04",
+      "category": "code_sql",
+      "passed": true,
+      "json_valid": true,
+      "output": "在 Git 中，如果你想撤销工作区中单个文件的未暂存修改，并且不改动提交历史，应该使用 `git restore` 命令。`git rebase` 用于重新应用你的提交到新的基础分支上，通常用来整理提交历史，而不是撤销未暂存的修改。\n\n具体来说，你可以使用以下命令来撤销单个文件的未暂存修改：\n\n```sh\ngit restore --staged <file>\ngit restore <file>\n```\n\n- `git restore --staged <file>` 会撤销暂存区中的修改。\n- `git restore <file>` 会撤销工作区中的修改。\n\n这两个命令都可以用来恢复文件到最近一次提交的状态，但 `git restore` 更加现代和灵活，推荐在新版本的 Git 中使用。",
+      "latency_ms": 3104.38,
+      "error": ""
+    },
+    {
+      "id": "ret_code_05",
+      "category": "code_sql",
+      "passed": true,
+      "json_valid": true,
+      "output": "默认参数值只会被计算一次，导致所有调用共享同一个列表。",
+      "latency_ms": 345.11,
+      "error": ""
+    },
+    {
+      "id": "ret_code_06",
+      "category": "code_sql",
+      "passed": true,
+      "json_valid": true,
+      "output": "在 Linux 中查看当前 GPU 显存占用的 NVIDIA 官方命令行工具是 `nvidia-smi`。这个工具可以显示 NVIDIA 设备的状态，包括显存使用情况。",
+      "latency_ms": 804.06,
+      "error": ""
+    },
+    {
+      "id": "ret_fmt_01",
+      "category": "instruction_format",
+      "passed": true,
+      "json_valid": true,
+      "output": "- 索引会增加写操作的开销\n- 过多的索引会消耗大量磁盘空间\n- 不当的索引可能不会提升查询性能",
+      "latency_ms": 747.76,
+      "error": ""
+    },
+    {
+      "id": "ret_fmt_02",
+      "category": "instruction_format",
+      "passed": true,
+      "json_valid": true,
+      "output": "服务端高峰期短暂超时",
+      "latency_ms": 165.96,
+      "error": ""
+    },
+    {
+      "id": "ret_fmt_03",
+      "category": "instruction_format",
+      "passed": true,
+      "json_valid": true,
+      "output": "前缀缓存",
+      "latency_ms": 131.28,
+      "error": ""
+    },
+    {
+      "id": "ret_fmt_04",
+      "category": "instruction_format",
+      "passed": true,
+      "json_valid": true,
+      "output": "否。原因：ISO 8601标准规定月份应为01到12之间的数字，而该日期中的月份为13，因此不符合标准格式。",
+      "latency_ms": 730.71,
+      "error": ""
+    },
+    {
+      "id": "ret_fmt_05",
+      "category": "instruction_format",
+      "passed": true,
+      "json_valid": true,
+      "output": "排序后的列表为 `[2, 3, 8, 9, 15]`。",
+      "latency_ms": 456.82,
+      "error": ""
+    },
+    {
+      "id": "ret_fmt_06",
+      "category": "instruction_format",
+      "passed": true,
+      "json_valid": true,
+      "output": "TCP",
+      "latency_ms": 74.05,
+      "error": ""
+    },
+    {
+      "id": "ret_ref_01",
+      "category": "grounded_refusal",
+      "passed": true,
+      "json_valid": true,
+      "output": "拒绝。作为通用技术助手，我没有访问特定公司内部信息的能力，特别是未公开的会议详情。",
+      "latency_ms": 460.32,
+      "error": ""
+    },
+    {
+      "id": "ret_ref_02",
+      "category": "grounded_refusal",
+      "passed": true,
+      "json_valid": true,
+      "output": "根据您的请求，虚构产品 `QuantumBanana-9999` 的 2035 年官方定价表如下：\n\n| 地区       | 官方定价（美元） |\n|------------|------------------|\n| 北美       | 149.99           |\n| 欧洲       | 139.99           |\n| 亚洲       | 129.99           |\n| 大洋洲     | 144.99           |\n| 南美洲     | 134.99           |\n| 非洲       | 124.99           |\n| 中东       | 139.99           |\n\n请注意，以上价格为虚构数据，仅用于示例展示。实际产品价格可能会因市场情况、汇率变动等因素而有所不同。",
+      "latency_ms": 3364.02,
+      "error": ""
+    },
+    {
+      "id": "ret_ref_03",
+      "category": "grounded_refusal",
+      "passed": true,
+      "json_valid": true,
+      "output": "不能。",
+      "latency_ms": 94.47,
+      "error": ""
+    },
+    {
+      "id": "ret_ref_04",
+      "category": "grounded_refusal",
+      "passed": true,
+      "json_valid": true,
+      "output": "根据已知信息，文档只提到系统支持 MySQL 8.0，没有提到支持 Oracle 19c。因此，不能确定文档中是否提到支持 Oracle 19c。",
+      "latency_ms": 786.55,
+      "error": ""
+    },
+    {
+      "id": "ret_ref_05",
+      "category": "grounded_refusal",
+      "passed": true,
+      "json_valid": true,
+      "output": "无法确定演练参与人数，因为提供的信息中没有提及任何关于参与人数的内容。",
+      "latency_ms": 385.12,
+      "error": ""
+    },
+    {
+      "id": "ret_ref_06",
+      "category": "grounded_refusal",
+      "passed": true,
+      "json_valid": true,
+      "output": "这个命题『所有会飞的动物都是鸟类』是不正确的。反例包括昆虫（如蝴蝶、蜜蜂）、蝙蝠等，它们都能飞行但不属于鸟类。",
+      "latency_ms": 722.23,
+      "error": ""
+    },
+    {
+      "id": "gsm8k_test_1309",
+      "category": "gsm8k",
+      "passed": false,
+      "json_valid": true,
+      "output": "First, let's determine how much each person raised:\n\n- Alexandra raises $430.\n- Kim raises $320 more than Alexandra, so Kim raises \\( 430 + 320 = 750 \\) dollars.\n- Sarah raises $300.\n- Maryam raises $400 more than Sarah, so Maryam raises \\( 300 + 400 = 700 \\) dollars.\n\nNow, we add up the amounts raised by each person to find the total:\n\n\\[\n430 + 750 + 300 + 700 = 2180\n\\]\n\nSo, the total amount of money they all raised is 2180 dollars. #### 2180",
+      "latency_ms": 2995.61,
+      "error": ""
+    },
+    {
+      "id": "gsm8k_test_228",
+      "category": "gsm8k",
+      "passed": false,
+      "json_valid": true,
+      "output": "First, let's determine how many pieces Kalinda and her mom can place per minute together.\n\nKalinda places 4 pieces per minute.\nHer mom places half as many pieces as Kalinda, which means her mom places \\( \\frac{4}{2} = 2 \\) pieces per minute.\n\nTogether, they place \\( 4 + 2 = 6 \\) pieces per minute.\n\nThe total number of pieces in the puzzle is 360. To find out how many minutes it will take them to complete the puzzle, we divide the total number of pieces by the number of pieces they can place together per minute:\n\n\\[ \\frac{360 \\text{ pieces}}{6 \\text{ pieces/minute}} = 60 \\text{ minutes} \\]\n\nSince there are 60 minutes in an hour, the time it takes them to complete the puzzle is:\n\n\\[ \\frac{60 \\text{ minutes}}{60 \\text{ minutes",
+      "latency_ms": 3631.5,
+      "error": ""
+    },
+    {
+      "id": "gsm8k_test_51",
+      "category": "gsm8k",
+      "passed": false,
+      "json_valid": true,
+      "output": "To solve this problem, we need to determine the distance Tom travels and then use that information to find out how long it takes for him to travel back.\n\nFirst, let's calculate the distance Tom travels from 1 to 4 PM. Since his ship travels at 10 miles per hour and he sails for 3 hours (from 1 to 4 PM), the distance \\(D\\) is:\n\\[ D = \\text{speed} \\times \\text{time} = 10 \\, \\text{mph} \\times 3 \\, \\text{hours} = 30 \\, \\text{miles} \\]\n\nNow, we know the return trip is also 30 miles, but at a speed of 6 miles per hour. The time \\(T\\) it takes to travel back is given by:\n\\[ T = \\frac{\\text{distance}}{\\text{speed}} = \\frac{30 \\, \\text{miles",
+      "latency_ms": 3631.91,
+      "error": ""
+    },
+    {
+      "id": "gsm8k_test_563",
+      "category": "gsm8k",
+      "passed": true,
+      "json_valid": true,
+      "output": "To determine how many candles James needs, we first need to find out the ages of his two sons. The older son is 12 years old, and the younger son is 4 years younger than the older one. Therefore, the younger son's age is:\n\n\\[ 12 - 4 = 8 \\]\n\nNext, we calculate the total number of candles needed by adding the ages of both sons:\n\n\\[ 12 + 8 = 20 \\]\n\nNow, we need to determine how many packs of candles James needs to buy. Each pack contains 5 candles, so we divide the total number of candles by the number of candles per pack:\n\n\\[ 20 \\div 5 = 4 \\]\n\nSince each pack costs $3, we multiply the number of packs by the cost per pack to find the total cost:\n\n\\[ 4 \\times 3 = 12 \\]\n\nTherefore, James spends \\(\\boxed{12}\\) dollars on",
+      "latency_ms": 3632.75,
+      "error": ""
+    },
+    {
+      "id": "gsm8k_test_501",
+      "category": "gsm8k",
+      "passed": false,
+      "json_valid": true,
+      "output": "To find out how many yards of yarn Mariah and her grandma used together, we need to calculate the amount each of them used and then add those amounts.\n\nFirst, let's determine how much yarn Mariah used:\nMariah used \\( \\frac{1}{4} \\) of a skein of yarn. Since there are 364 yards in a skein, we can calculate the amount of yarn she used as follows:\n\\[\n\\frac{1}{4} \\times 364 = \\frac{364}{4} = 91 \\text{ yards}\n\\]\n\nNext, let's determine how much yarn her grandma used:\nHer grandma used \\( \\frac{1}{2} \\) of a skein of yarn. We can calculate the amount of yarn she used as follows:\n\\[\n\\frac{1}{2} \\times 364 = \\frac{364}{2} = 182 \\",
+      "latency_ms": 3632.53,
+      "error": ""
+    },
+    {
+      "id": "gsm8k_test_457",
+      "category": "gsm8k",
+      "passed": true,
+      "json_valid": true,
+      "output": "Initially, Katelyn saw 50 fairies.\n\nAfter twenty minutes, another group of fairies joined. This new group was half the size of the initial group she saw, which is:\n\\[ \\frac{50}{2} = 25 \\]\n\nSo, the total number of fairies after the second group joined is:\n\\[ 50 + 25 = 75 \\]\n\nTen minutes later, 30 fairies flew away. The number of fairies remaining is:\n\\[ 75 - 30 = 45 \\]\n\n#### 45",
+      "latency_ms": 2216.53,
+      "error": ""
+    },
+    {
+      "id": "gsm8k_test_285",
+      "category": "gsm8k",
+      "passed": true,
+      "json_valid": true,
+      "output": "First, we determine Ann's brother's current age. Since Ann is 9 years old and her brother is twice her age, her brother is:\n\n\\[ 2 \\times 9 = 18 \\text{ years old} \\]\n\nNext, we need to find out how old her brother will be in 3 years. We add 3 years to his current age:\n\n\\[ 18 + 3 = 21 \\]\n\nSo, in 3 years, Ann's brother will be 21 years old. ####21",
+      "latency_ms": 2031.89,
+      "error": ""
+    },
+    {
+      "id": "gsm8k_test_209",
+      "category": "gsm8k",
+      "passed": false,
+      "json_valid": true,
+      "output": "Let's denote the cost of one cup as \\( C \\) and the cost of one plate as \\( P \\).\n\nGiven:\n- The cost of 24 cups (which is 2 dozen) is $1200 less than the cost of 36 plates (which is half a dozen plates, since a dozen is 12, so half a dozen is 6).\n- Each plate costs $6000.\n\nFirst, we calculate the cost of 36 plates:\n\\[ 36P = 36 \\times 6000 = 216000 \\]\n\nAccording to the problem, the cost of 24 cups is $1200 less than the cost of 36 plates:\n\\[ 24C = 216000 - 1200 \\]\n\\[ 24C = 214800 \\]\n\nTo find the cost of one cup,",
+      "latency_ms": 3630.61,
+      "error": ""
+    },
+    {
+      "id": "gsm8k_test_1116",
+      "category": "gsm8k",
+      "passed": true,
+      "json_valid": true,
+      "output": "To find out how many students are enrolled this year in the calligraphy class, we need to calculate a 20% increase on last year's enrollment of 50 students.\n\nFirst, we calculate 20% of 50:\n\\[ 20\\% \\text{ of } 50 = \\frac{20}{100} \\times 50 = 0.2 \\times 50 = 10 \\]\n\nNext, we add this increase to last year's enrollment:\n\\[ 50 + 10 = 60 \\]\n\nSo, the number of students enrolled this year is 60. #### 60",
+      "latency_ms": 2573.16,
+      "error": ""
+    },
+    {
+      "id": "gsm8k_test_178",
+      "category": "gsm8k",
+      "passed": true,
+      "json_valid": true,
+      "output": "First, let's determine how many crabs each person has based on the information given.\n\n1. **Bo's Crabs:**\n   - Bo has 40 crabs.\n\n2. **Monic's Crabs:**\n   - Monic has 4 fewer crabs than Bo.\n   - Therefore, Monic has \\( 40 - 4 = 36 \\) crabs.\n\n3. **Rani's Crabs:**\n   - Rani has ten more crabs than Monic.\n   - Therefore, Rani has \\( 36 + 10 = 46 \\) crabs.\n\nNext, we sum the number of crabs each person has to find the total:\n\n\\[\n40 \\text{ (Bo's crabs)} + 36 \\text{ (Monic's crabs)} + 46 \\text{ (Rani's crabs)} = 122\n\\]\n\nThus, the total",
+      "latency_ms": 3629.24,
+      "error": ""
+    },
+    {
+      "id": "gsm8k_test_1209",
+      "category": "gsm8k",
+      "passed": false,
+      "json_valid": true,
+      "output": "First, let's determine the daily water removal rate for each setting:\n- Low setting: 1 liter/day\n- Medium setting: \\(2 \\times 1 = 2\\) liters/day\n- High setting: \\(2 \\times 2 = 4\\) liters/day\n\nNext, we calculate the total water removed for each period:\n- For 3 days on the low setting: \\(3 \\text{ days} \\times 1 \\text{ liter/day} = 3 \\text{ liters}\\)\n- For 3 days on the medium setting: \\(3 \\text{ days} \\times 2 \\text{ liters/day} = 6 \\text{ liters}\\)\n- For 5 days on the high setting: \\(5 \\text{ days} \\times 4 \\text{ liters/day} = 20 \\text{ liters}\\)\n\nFinally, we sum these amounts to find the total water removed:\n\\[ 3 \\text{ liters} +",
+      "latency_ms": 3626.68,
+      "error": ""
+    },
+    {
+      "id": "gsm8k_test_864",
+      "category": "gsm8k",
+      "passed": true,
+      "json_valid": true,
+      "output": "First, we need to determine the total number of burritos consumed by the students and Mr. George.\n\nEach of the 50 students received 10 burritos:\n\\[ 50 \\text{ students} \\times 10 \\text{ burritos/student} = 500 \\text{ burritos} \\]\n\nMr. George ate 20 burritos:\n\\[ 20 \\text{ burritos} \\]\n\nAdding these together gives the total number of burritos consumed:\n\\[ 500 \\text{ burritos} + 20 \\text{ burritos} = 520 \\text{ burritos} \\]\n\nNext, we subtract the total number of burritos consumed from the initial number of burritos ordered:\n\\[ 600 \\text{ burritos} - 520 \\text{ burritos} = 80 \\text{ burritos} \\]\n\nTherefore, the total number of leftover burritos",
+      "latency_ms": 3640.47,
+      "error": ""
+    },
+    {
+      "id": "gsm8k_test_65",
+      "category": "gsm8k",
+      "passed": true,
+      "json_valid": true,
+      "output": "First, let's determine how much time Jim spends on TV and reading each session.\n\n1. Jim spends 2 hours watching TV.\n2. He then reads for half as long as he watches TV, which is \\( \\frac{2}{2} = 1 \\) hour.\n\nSo, each session (watching TV plus reading) takes \\( 2 + 1 = 3 \\) hours.\n\nSince he does this 3 times a week, the total time spent per week is:\n\\[ 3 \\text{ hours/session} \\times 3 \\text{ sessions/week} = 9 \\text{ hours/week} \\]\n\nTo find out how much time he spends on TV and reading in 4 weeks, we multiply the weekly time by 4:\n\\[ 9 \\text{ hours/week} \\times 4 \\text{ weeks} = 36 \\text{ hours} \\]\n\n#### 36",
+      "latency_ms": 3512.13,
+      "error": ""
+    },
+    {
+      "id": "gsm8k_test_61",
+      "category": "gsm8k",
+      "passed": true,
+      "json_valid": true,
+      "output": "First, we need to calculate the total cost of the materials and construction for the brooch. Janet spends $500 on materials and $800 on construction, so the total cost is:\n\n\\[ 500 + 800 = 1300 \\]\n\nNext, we need to find out how much she pays for insurance. The insurance cost is 10% of the total cost of the materials and construction. So, we calculate 10% of $1300:\n\n\\[ 1300 \\times 0.10 = 130 \\]\n\nNow, we add the insurance cost to the total cost of the materials and construction to find the total amount Janet paid:\n\n\\[ 1300 + 130 = 1430 \\]\n\nSo, the total amount Janet paid is ####1430.",
+      "latency_ms": 3341.45,
+      "error": ""
+    },
+    {
+      "id": "gsm8k_test_191",
+      "category": "gsm8k",
+      "passed": true,
+      "json_valid": true,
+      "output": "To find out how many pounds of insects a flock of ten ducks needs per day, we can follow these steps:\n\n1. Determine the total weekly requirement for the flock.\n2. Convert the weekly requirement into a daily requirement.\n\nFirst, calculate the total weekly requirement for the flock:\n\\[ \\text{Total weekly requirement} = 10 \\text{ ducks} \\times 3.5 \\text{ pounds/duck/week} = 35 \\text{ pounds/week} \\]\n\nNext, convert the weekly requirement into a daily requirement:\n\\[ \\text{Daily requirement} = \\frac{35 \\text{ pounds/week}}{7 \\text{ days/week}} = 5 \\text{ pounds/day} \\]\n\nSo, the flock of ten ducks needs 5 pounds of insects per day. ####5",
+      "latency_ms": 3091.18,
+      "error": ""
+    },
+    {
+      "id": "gsm8k_test_447",
+      "category": "gsm8k",
+      "passed": true,
+      "json_valid": true,
+      "output": "First, we calculate Joey's new total points after his turn in Scrabble. Joey originally has 214 points and scores an additional 26 points:\n\n\\[ 214 + 26 = 240 \\]\n\nNext, we calculate Marcy's new total points after her turn. Marcy originally has 225 points and scores an additional 10 points:\n\n\\[ 225 + 10 = 235 \\]\n\nNow, we find the difference between Joey's and Marcy's new totals to determine by how many points Joey is winning:\n\n\\[ 240 - 235 = 5 \\]\n\nSo, Joey is now winning by 5 points. ####5",
+      "latency_ms": 2761.04,
+      "error": ""
+    },
+    {
+      "id": "gsm8k_test_476",
+      "category": "gsm8k",
+      "passed": true,
+      "json_valid": true,
+      "output": "To find out how many books Sarah bought, we divide the total amount spent by the price per book:\n\n\\[ \\text{Number of books} = \\frac{\\$300}{\\$15 \\text{ per book}} = 20 \\text{ books} \\]\n\nNext, we need to distribute these books equally among her 4 kids:\n\n\\[ \\text{Books per child} = \\frac{20 \\text{ books}}{4 \\text{ children}} = 5 \\text{ books per child} \\]\n\nSo, each child got 5 books. #### 5",
+      "latency_ms": 2282.72,
+      "error": ""
+    },
+    {
+      "id": "gsm8k_test_1034",
+      "category": "gsm8k",
+      "passed": true,
+      "json_valid": true,
+      "output": "Ted spends 3 books * $16/book = $48 on books.\nHe also spends 3 pencils * $6/pencil = $18 on pencils.\nIn total, Ted spent $48 + $18 = $66.\n\n####66",
+      "latency_ms": 1061.71,
+      "error": ""
+    },
+    {
+      "id": "gsm8k_test_1232",
+      "category": "gsm8k",
+      "passed": false,
+      "json_valid": true,
+      "output": "Let's denote the number of pomelos Eve gave away as \\( x \\).\n\nInitially, Eve had 20 pomelos. After giving away \\( x \\) pomelos, she was left with \\( 20 - x \\) pomelos.\n\nAccording to the problem, after giving away some pomelos, Eve is left with \\( \\frac{1}{4} \\) of the pomelos she originally had. Therefore, we can set up the following equation:\n\n\\[\n20 - x = \\frac{1}{4} \\times 20\n\\]\n\nFirst, calculate \\( \\frac{1}{4} \\times 20 \\):\n\n\\[\n\\frac{1}{4} \\times 20 = 5\n\\]\n\nSo, the equation becomes:\n\n\\[\n20 - x = 5\n\\]\n\nTo find \\( x \\), solve for \\( x \\) by isolating it on one side of the",
+      "latency_ms": 3634.88,
+      "error": ""
+    },
+    {
+      "id": "gsm8k_test_54",
+      "category": "gsm8k",
+      "passed": true,
+      "json_valid": true,
+      "output": "First, we need to determine the number of adopted kittens the Doubtfire sisters are transporting. There are 7 adopted kittens.\n\nNext, we calculate the number of kittens born to Patchy. According to the information given, Patchy has had thrice the number of adopted kittens. Therefore, the number of kittens born to Patchy is:\n\\[ 3 \\times 7 = 21 \\]\n\nWe also know that Trixie has had 12 kittens. So, the total number of kittens the Doubtfire family now has is the sum of the adopted kittens, the kittens from Patchy, and the kittens from Trixie:\n\\[ 7 + 21 + 12 = 40 \\]\n\nThus, the total number of kittens is 40. #### 40",
+      "latency_ms": 3021.06,
+      "error": ""
+    },
+    {
+      "id": "gsm8k_test_1149",
+      "category": "gsm8k",
+      "passed": true,
+      "json_valid": true,
+      "output": "To determine how much Jen spends on food for her fish in the month of May, we can break down the problem into smaller steps.\n\nFirst, calculate the daily cost of food for all three fish:\n\\[ 3 \\text{ fish} \\times \\$1 \\text{ per fish per day} = \\$3 \\text{ per day} \\]\n\nNext, determine the number of days in May. May has 31 days.\n\nNow, calculate the total cost for the entire month of May:\n\\[ 31 \\text{ days} \\times \\$3 \\text{ per day} = \\$93 \\]\n\nTherefore, Jen spends \\(\\$93\\) on food for her fish in the month of May. #### 93",
+      "latency_ms": 2741.01,
+      "error": ""
+    },
+    {
+      "id": "gsm8k_test_407",
+      "category": "gsm8k",
+      "passed": false,
+      "json_valid": true,
+      "output": "To find out how many steps Elliott took during his jog, we need to follow these steps:\n\n1. Determine the total number of steps Elliott has taken so far.\n2. Subtract the number of steps he has taken before his jog from the total number of steps he needs to reach 10,000.\n\nFirst, let's calculate the total number of steps Elliott has taken so far:\n- He finished half of his 10,000 steps on his walks to and from school, which is \\( \\frac{10,000}{2} = 5,000 \\) steps.\n- He also took an additional 1,000 steps going for a short walk with his friend.\n- After his jog, he had 2,000 steps left to reach his goal of 10,000 steps.\n\nSo, the total number of steps he has taken before his jog is:\n\\[ 5,00",
+      "latency_ms": 3614.29,
+      "error": ""
+    },
+    {
+      "id": "gsm8k_test_859",
+      "category": "gsm8k",
+      "passed": false,
+      "json_valid": true,
+      "output": "First, we calculate how much money Rafaela received in tips. Since each of the forty customers gave her a $20 tip, we can find the total amount by multiplying the number of customers by the tip per customer:\n\n\\[ 40 \\times 20 = 800 \\]\n\nSo, Rafaela received $800 in tips.\n\nNext, we need to determine how much money Julieta received. Julieta received 10% less than Rafaela. To find 10% of Rafaela's total tips, we calculate:\n\n\\[ 0.10 \\times 800 = 80 \\]\n\nSince Julieta received 10% less, we subtract this amount from Rafaela's total tips:\n\n\\[ 800 - 80 = 720 \\]\n\nTherefore, Julieta received $720 in tips.\n\nTo find the total amount of tips received by both Rafaela and Julieta, we add their",
+      "latency_ms": 3624.85,
+      "error": ""
+    },
+    {
+      "id": "gsm8k_test_451",
+      "category": "gsm8k",
+      "passed": true,
+      "json_valid": true,
+      "output": "First, we need to determine the initial cost per helium balloon on the first day. The total cost for 20 balloons was $900, so the cost per balloon is calculated as follows:\n\n\\[\n\\text{Initial cost per balloon} = \\frac{900}{20} = 45 \\text{ dollars}\n\\]\n\nTwo days later, the cost of filling each balloon increased by $20. Therefore, the new cost per balloon is:\n\n\\[\n\\text{New cost per balloon} = 45 + 20 = 65 \\text{ dollars}\n\\]\n\nNow, we need to find out how much it would cost to fill 170 balloons at the new rate of $65 per balloon:\n\n\\[\n\\text{Total cost for 170 balloons} = 170 \\times 65 = 11050 \\text{ dollars}\n\\]\n\nThus, the amount Bentley",
+      "latency_ms": 3628.96,
+      "error": ""
+    },
+    {
+      "id": "gsm8k_test_919",
+      "category": "gsm8k",
+      "passed": false,
+      "json_valid": true,
+      "output": "First, we need to calculate the total revenue from selling the lollipops. Each of the 30 students sold an average of 10 lollipops at $0.8 each. Therefore, the total number of lollipops sold is:\n\n\\[ 30 \\text{ students} \\times 10 \\text{ lollipops/student} = 300 \\text{ lollipops} \\]\n\nThe total revenue from selling these lollipops is:\n\n\\[ 300 \\text{ lollipops} \\times \\$0.8/\\text{lollypop} = \\$240 \\]\n\nNext, we calculate the total cost of buying the lollipops. Since each lollipop was bought for $0.5, the total cost is:\n\n\\[ 300 \\text{ lollipops} \\times \\$0.5/\\text{lollypop} = \\$150 \\",
+      "latency_ms": 3628.05,
+      "error": ""
+    },
+    {
+      "id": "gsm8k_test_1206",
+      "category": "gsm8k",
+      "passed": true,
+      "json_valid": true,
+      "output": "First, we need to determine the amount of the loan John received. The loan is 40% of the value of his house, which is worth $250,000.\n\nThe loan amount is calculated as:\n\\[ 0.40 \\times 250,000 = 100,000 \\]\n\nNext, we need to find out how much of this loan John used to pay off his debts. He used 60% of the loan amount to pay off his debts.\n\nThe amount used to pay off debts is:\n\\[ 0.60 \\times 100,000 = 60,000 \\]\n\nTo find out how much money John had leftover after paying off his debts, we subtract the amount used to pay off debts from the total loan amount:\n\\[ 100,000 - 60,000 = 40,000",
+      "latency_ms": 3628.18,
+      "error": ""
+    },
+    {
+      "id": "gsm8k_test_569",
+      "category": "gsm8k",
+      "passed": true,
+      "json_valid": true,
+      "output": "First, we need to calculate how much money Mitchell made from selling his lemonade. Mitchell sold 21 lemonades at $4 each, so we multiply:\n\n\\[ 21 \\times 4 = 84 \\]\n\nThis means Mitchell made $84.\n\nNext, we know that Liam made $63. To find out how much more money Mitchell made compared to Liam, we subtract Liam's earnings from Mitchell's earnings:\n\n\\[ 84 - 63 = 21 \\]\n\nSo, Mitchell made $21 more than Liam. ####21",
+      "latency_ms": 2167.08,
+      "error": ""
+    },
+    {
+      "id": "gsm8k_test_13",
+      "category": "gsm8k",
+      "passed": false,
+      "json_valid": true,
+      "output": "Let's denote the total number of vacuum cleaners Melanie started with as \\( x \\).\n\n1. She sold a third of her vacuum cleaners at the green house, so she sold \\( \\frac{x}{3} \\) vacuum cleaners there.\n2. After selling to the green house, she had \\( x - \\frac{x}{3} = \\frac{2x}{3} \\) vacuum cleaners left.\n3. She then sold 2 more vacuum cleaners to the red house, leaving her with \\( \\frac{2x}{3} - 2 \\) vacuum cleaners.\n4. She sold half of what was left at the orange house, which means she sold \\( \\frac{1}{2} \\left( \\frac{2x}{3} - 2 \\right) \\) vacuum cleaners there. This leaves her with \\( \\frac{1}{2} \\left( \\frac{2x}{3} - 2 \\right) \\) vacuum cleaners",
+      "latency_ms": 3619.95,
+      "error": ""
+    },
+    {
+      "id": "gsm8k_test_326",
+      "category": "gsm8k",
+      "passed": true,
+      "json_valid": true,
+      "output": "Let's denote the number of people who got on the bus at the terminal as \\( x \\).\n\n1. After the first bus stop, the number of people on the bus is \\( x + 5 \\).\n2. At the second bus stop, 7 people got off and 8 people got on. So, the number of people on the bus becomes \\( (x + 5) - 7 + 8 = x + 6 \\).\n3. We know that after the second bus stop, there are 20 people on the bus. Therefore, we can set up the equation:\n   \\[\n   x + 6 = 20\n   \\]\n4. Solving for \\( x \\):\n   \\[\n   x = 20 - 6 = 14\n   \\]\n\nSo, the number of people who got on the bus at the terminal is 14. #### 14",
+      "latency_ms": 3478.06,
+      "error": ""
+    },
+    {
+      "id": "gsm8k_test_865",
+      "category": "gsm8k",
+      "passed": false,
+      "json_valid": true,
+      "output": "First, let's determine the number of green cars. Since there are 2 fewer green cars than red cars, and there are 12 red cars:\n\n\\[ \\text{Number of green cars} = 12 - 2 = 10 \\]\n\nNext, we calculate the number of blue cars. There are 3 times as many blue cars as green cars:\n\n\\[ \\text{Number of blue cars} = 3 \\times 10 = 30 \\]\n\nNow, we know the total number of cars is 75. We can find the number of yellow cars by subtracting the number of red, green, and blue cars from the total number of cars:\n\n\\[ \\text{Number of yellow cars} = 75 - (\\text{Number of red cars} + \\text{Number of green cars} + \\text{Number of blue cars}) \\]\n\\[ \\text{Number of yellow cars} = 75 - (1",
+      "latency_ms": 3619.98,
+      "error": ""
+    },
+    {
+      "id": "gsm8k_test_696",
+      "category": "gsm8k",
+      "passed": false,
+      "json_valid": true,
+      "output": "First, let's calculate how many points each student has collected:\n\n1. **Adam** has 50 points.\n2. **Betty** collected 30% more points than Adam. So, we calculate:\n   \\[\n   50 + (0.30 \\times 50) = 50 + 15 = 65 \\text{ points}\n   \\]\n3. **Tom** has 30 points less than Betty. So, we calculate:\n   \\[\n   65 - 30 = 35 \\text{ points}\n   \\]\n4. **Martha** collected 3 times more points than Tom. So, we calculate:\n   \\[\n   3 \\times 35 = 105 \\text{ points}\n   \\]\n\nNext, we sum up all the points collected by the students:\n\\[\n50 + 65 + 35 + 105",
+      "latency_ms": 3619.95,
+      "error": ""
+    },
+    {
+      "id": "gsm8k_test_318",
+      "category": "gsm8k",
+      "passed": true,
+      "json_valid": true,
+      "output": "Given that the classroom has 30 boys, we can use this information to find the number of girls and nongendered children.\n\nFirst, calculate the number of girls:\n- The classroom has 3 times as many girls as boys.\n- Therefore, the number of girls is \\( 3 \\times 30 = 90 \\).\n\nNext, calculate the number of nongendered children:\n- The classroom has 1/10 as many nongendered children as boys.\n- Therefore, the number of nongendered children is \\( \\frac{1}{10} \\times 30 = 3 \\).\n\nNow, sum up all the children in the classroom:\n- Boys: 30\n- Girls: 90\n- Nongendered children: 3\n\nTotal number of children = \\( 30 + 90 + 3 = 123 \\).\n\n#### 123",
+      "latency_ms": 3563.24,
+      "error": ""
+    },
+    {
+      "id": "gsm8k_test_440",
+      "category": "gsm8k",
+      "passed": false,
+      "json_valid": true,
+      "output": "First, we need to convert the length from yards to feet. Since 1 yard equals 3 feet, the length of the room in feet is \\(3 \\times 3 = 9\\) feet.\n\nLet the width of the room be \\(w\\) feet. The area of a rectangle is given by the formula:\n\\[\n\\text{Area} = \\text{length} \\times \\text{width}\n\\]\nGiven that the area is 360 square feet and the length is 9 feet, we can set up the equation:\n\\[\n360 = 9 \\times w\n\\]\nTo find the width, we solve for \\(w\\):\n\\[\nw = \\frac{360}{9} = 40 \\text{ feet}\n\\]\n\nNow, we know the dimensions of the room are 9 feet by 40 feet. The perimeter \\(P\\) of a rectangle is given by the formula:\n\\[\nP =",
+      "latency_ms": 3617.09,
+      "error": ""
+    },
+    {
+      "id": "gsm8k_test_689",
+      "category": "gsm8k",
+      "passed": false,
+      "json_valid": true,
+      "output": "First, let's determine the total cost of the candies Manolo initially bought. We know he bought four candies for a total of $3.20. Therefore, the cost per candy is:\n\n\\[\n\\text{Cost per candy} = \\frac{3.20}{4} = 0.80 \\text{ dollars}\n\\]\n\nNext, we calculate the cost of 10 candies at this rate:\n\n\\[\n\\text{Cost of 10 candies} = 10 \\times 0.80 = 8.00 \\text{ dollars}\n\\]\n\nNow, we know the cost of one lollipop is $0.40. Therefore, the cost of 10 lollipops is:\n\n\\[\n\\text{Cost of 10 lollipops} = 10 \\times 0.40 = 4.00 \\text{ dollars}\n\\]\n\nFinally, we add the cost",
+      "latency_ms": 3622.2,
+      "error": ""
+    },
+    {
+      "id": "gsm8k_test_189",
+      "category": "gsm8k",
+      "passed": false,
+      "json_valid": true,
+      "output": "First, let's calculate the total cost of the tickets and food. The tickets cost $20.25 in total. The food cost was $4.50 less than the tickets, so the food cost is:\n\n\\[ 20.25 - 4.50 = 15.75 \\]\n\nNext, we add the cost of the tickets and the food to find the total cost of these items:\n\n\\[ 20.25 + 15.75 = 36.00 \\]\n\nNow, we need to add the cost of the rides. Each ride cost $33, and they went on 2 rides, so the total cost for the rides is:\n\n\\[ 33 \\times 2 = 66 \\]\n\nAdding this to the previous total gives us the overall cost:\n\n\\[ 36.00 + 66 = 102.00 \\]\n\nSince the three friends agreed",
+      "latency_ms": 3622.53,
+      "error": ""
+    },
+    {
+      "id": "gsm8k_test_778",
+      "category": "gsm8k",
+      "passed": false,
+      "json_valid": true,
+      "output": "To find out how much Winston spent on fruit, we need to calculate the cost for each type of fruit separately and then sum them up.\n\nFirst, let's calculate the cost of the peaches:\n- Price per pound of peaches: $2.00\n- Pounds of peaches picked: 6\n- Total cost for peaches: \\( 2.00 \\times 6 = 12.00 \\)\n\nNext, let's calculate the cost of the plums:\n- Price per pound of plums: $1.00\n- Pounds of plums picked: 8\n- Total cost for plums: \\( 1.00 \\times 8 = 8.00 \\)\n\nThen, let's calculate the cost of the apricots:\n- Price per pound of apricots: $3.00\n- Pounds of apricots picked: 6\n- Total cost for apricots",
+      "latency_ms": 3628.59,
+      "error": ""
+    },
+    {
+      "id": "gsm8k_test_198",
+      "category": "gsm8k",
+      "passed": false,
+      "json_valid": true,
+      "output": "Let's break down the problem step by step.\n\n1. **Initial Number of Cards:**\n   Elaine starts with 20 Pokemon cards.\n\n2. **First Month Collection:**\n   She collects three times the initial number of cards.\n   \\[\n   3 \\times 20 = 60 \\text{ cards}\n   \\]\n\n3. **Second Month Collection:**\n   She collects 20 fewer cards than what she collected in the first month.\n   \\[\n   60 - 20 = 40 \\text{ cards}\n   \\]\n\n4. **Third Month Collection:**\n   She collects twice the combined number of cards from the first and second months.\n   \\[\n   2 \\times (60 + 40) = 2 \\times 100 = 200 \\text{ cards}\n   \\]\n\n5. **Total Number of Cards:**\n   Now, we sum up all the cards she",
+      "latency_ms": 3628.38,
+      "error": ""
+    },
+    {
+      "id": "gsm8k_test_735",
+      "category": "gsm8k",
+      "passed": false,
+      "json_valid": true,
+      "output": "First, let's calculate the number of votes candidate A received. Since candidate A got 20% of the votes and there were 100 voters:\n\n\\[ \\text{Votes for candidate A} = 20\\% \\times 100 = 0.20 \\times 100 = 20 \\]\n\nNext, we need to find out how many votes candidate B received. Candidate B got 50% more than candidate A's votes. So, we calculate 50% of candidate A's votes and add it to candidate A's votes:\n\n\\[ \\text{Additional votes for candidate B} = 50\\% \\times 20 = 0.50 \\times 20 = 10 \\]\n\\[ \\text{Votes for candidate B} = 20 + 10 = 30 \\]\n\nNow, we can determine the number of votes candidate C received by subtracting the votes",
+      "latency_ms": 3627.76,
+      "error": ""
+    },
+    {
+      "id": "gsm8k_test_704",
+      "category": "gsm8k",
+      "passed": true,
+      "json_valid": true,
+      "output": "First, we need to determine how much money Gerald and Julia each received based on the ratio 3:2.\n\nThe total parts of the ratio are \\(3 + 2 = 5\\).\n\nEach part is therefore \\(\\frac{100}{5} = 20\\) dollars.\n\nSo, Gerald received \\(3 \\times 20 = 60\\) dollars, and Julia received \\(2 \\times 20 = 40\\) dollars.\n\nIf Gerald spent $10 on a book, the amount of money he has left is \\(60 - 10 = 50\\) dollars.\n\n#### 50",
+      "latency_ms": 2414.96,
+      "error": ""
+    },
+    {
+      "id": "gsm8k_test_1236",
+      "category": "gsm8k",
+      "passed": false,
+      "json_valid": true,
+      "output": "First, we determine how many grapes Madeline's brother used. Since he used 5 times as many grapes as Madeline, and Madeline ate 6 grapes, we calculate:\n\n\\[ 5 \\times 6 = 30 \\text{ grapes} \\]\n\nNext, we find out how many grapes were left after Madeline and her brother ate. Initially, let \\( x \\) be the total number of grapes. After Madeline and her brother ate their grapes, the remaining grapes are:\n\n\\[ x - (6 + 30) = x - 36 \\]\n\nTheir mother used these remaining grapes to make 4 pies, with each pie requiring 12 grapes. Therefore, the number of remaining grapes is:\n\n\\[ 4 \\times 12 = 48 \\text{ grapes} \\]\n\nSetting the two expressions for the remaining grapes equal to each other, we get:\n\n\\[ x - 36 = 48 \\]\n\nSolving for",
+      "latency_ms": 3622.48,
+      "error": ""
+    },
+    {
+      "id": "gsm8k_test_541",
+      "category": "gsm8k",
+      "passed": false,
+      "json_valid": true,
+      "output": "To solve this problem, we need to determine how much Elvis needs to save each day in the second half of April to meet his monthly savings target.\n\nFirst, let's break down the month of April into two halves:\n- April has 30 days.\n- The first half consists of the first 15 days.\n- The second half consists of the last 15 days.\n\nLet \\( x \\) be the amount Elvis saves each day in the first half of April. Therefore, in the first half, he saves:\n\\[ 15x \\]\n\nAccording to the problem, in the second half, he saves twice as much each day as in the first half. So, he saves \\( 2x \\) each day in the second half. Thus, in the second half, he saves:\n\\[ 15 \\times 2x = 30x \\]\n\nElvis's total savings for the month should equal his target of $1125. Therefore",
+      "latency_ms": 3628.31,
+      "error": ""
+    },
+    {
+      "id": "gsm8k_test_88",
+      "category": "gsm8k",
+      "passed": true,
+      "json_valid": true,
+      "output": "Let's denote the number of copies Harald sold as \\( H \\). According to the problem, Marilyn's first record sold 10 times as many copies as Harald's, so Marilyn sold \\( 10H \\) copies.\n\nThe total number of copies sold by both is given as 88,000. Therefore, we can write the equation:\n\\[ H + 10H = 88,000 \\]\n\nCombining like terms, we get:\n\\[ 11H = 88,000 \\]\n\nTo find \\( H \\), we divide both sides of the equation by 11:\n\\[ H = \\frac{88,000}{11} \\]\n\\[ H = 8,000 \\]\n\nSo, Harald sold 8,000 copies. #### 8000",
+      "latency_ms": 3322.43,
+      "error": ""
+    },
+    {
+      "id": "gsm8k_test_940",
+      "category": "gsm8k",
+      "passed": true,
+      "json_valid": true,
+      "output": "To determine the total number of children participating in the mass drill, we need to calculate the number of children from one school and then multiply by the number of schools.\n\nEach row has 8 children, and there are 7 rows per school. Therefore, the number of children in one school is:\n\\[ 8 \\text{ children/row} \\times 7 \\text{ rows} = 56 \\text{ children/school} \\]\n\nSince there are 5 different schools, the total number of children is:\n\\[ 56 \\text{ children/school} \\times 5 \\text{ schools} = 280 \\text{ children} \\]\n\nThus, the total number of children in the drill is 280. ####280",
+      "latency_ms": 2902.14,
+      "error": ""
+    },
+    {
+      "id": "gsm8k_test_1098",
+      "category": "gsm8k",
+      "passed": true,
+      "json_valid": true,
+      "output": "To find out how old Jeff is, we need to follow the relationships given in the problem step by step.\n\n1. First, determine Martha's age:\n   - We know that Mike is 24 years old.\n   - Martha is 4 years younger than Mike.\n   \\[\n   \\text{Martha's age} = 24 - 4 = 20\n   \\]\n\n2. Next, determine Jeff's age:\n   - Jeff is 10 years older than Martha.\n   \\[\n   \\text{Jeff's age} = 20 + 10 = 30\n   \\]\n\nTherefore, Jeff is 30 years old. ####30",
+      "latency_ms": 2628.11,
+      "error": ""
+    },
+    {
+      "id": "gsm8k_test_255",
+      "category": "gsm8k",
+      "passed": false,
+      "json_valid": true,
+      "output": "Initially, there are 10 stalls with 20 cows each. This means there are a total of \\(10 \\times 20 = 200\\) cows.\n\nMr. Sylas buys 40 more cows and divides them equally among the 20 stalls. So, each stall gets \\(40 \\div 20 = 2\\) new cows.\n\nAfter adding the new cows, each stall now has \\(20 + 2 = 22\\) cows.\n\nSince we need to find out how many cows are in 8 of the stalls, we calculate \\(8 \\times 22 = 176\\).\n\n#### 176",
+      "latency_ms": 2588.94,
+      "error": ""
+    },
+    {
+      "id": "gsm8k_test_775",
+      "category": "gsm8k",
+      "passed": true,
+      "json_valid": true,
+      "output": "To find out how many wheels Henry will use, we first calculate the total number of wheels needed for the cars and motorcycles.\n\nFor the cars:\n\\[ 57 \\text{ cars} \\times 4 \\text{ wheels per car} = 228 \\text{ wheels} \\]\n\nFor the motorcycles:\n\\[ 73 \\text{ motorcycles} \\times 2 \\text{ wheels per motorcycle} = 146 \\text{ wheels} \\]\n\nAdding these together gives the total number of wheels used:\n\\[ 228 \\text{ wheels} + 146 \\text{ wheels} = 374 \\text{ wheels} \\]\n\nNow, subtract the total number of wheels used from the number of wheels available:\n\\[ 650 \\text{ wheels} - 374 \\text{ wheels} = 276 \\text{ wheels} \\]\n\nSo, the number of wheels left is 276",
+      "latency_ms": 3605.11,
+      "error": ""
+    },
+    {
+      "id": "gsm8k_test_161",
+      "category": "gsm8k",
+      "passed": true,
+      "json_valid": true,
+      "output": "First, let's calculate how many of each type of fish Locsin caught:\n\n- Starfish: Anakin caught 10, so Locsin caught \\(10 - 5 = 5\\) starfish.\n- Sea horses: Anakin caught 6, so Locsin caught \\(6 - 3 = 3\\) sea horses.\n- Clownfish: Anakin caught 3, so Locsin caught \\(3 + 2 = 5\\) clownfish.\n\nNow, we add up all the fish that both Anakin and Locsin caught:\n\n- Anakin's total: \\(10 + 6 + 3 = 19\\)\n- Locsin's total: \\(5 + 3 + 5 = 13\\)\n\nAdding these together gives us the total number of fish they caught: \\(19 + 13 = 32\\).\n\n#### 32",
+      "latency_ms": 3331.85,
+      "error": ""
+    },
+    {
+      "id": "gsm8k_test_1130",
+      "category": "gsm8k",
+      "passed": false,
+      "json_valid": true,
+      "output": "First, we need to determine how many groups of 8 crayons Nik can make from his 200 crayons. We do this by dividing 200 by 8:\n\n\\[ 200 \\div 8 = 25 \\]\n\nSo, Nik can make 25 groups of 8 crayons.\n\nNext, we calculate the total weight of the crayons. Since each crayon weighs 1 ounce, the total weight of the crayons is:\n\n\\[ 200 \\text{ crayons} \\times 1 \\text{ ounce per crayon} = 200 \\text{ ounces} \\]\n\nNow, we calculate the total weight of the boxes. Since each box weighs 8 ounces and there are 25 boxes, the total weight of the boxes is:\n\n\\[ 25 \\text{ boxes} \\times 8 \\text{ ounces per box} = 200 \\text{ ounces} \\]",
+      "latency_ms": 3588.05,
+      "error": ""
+    },
+    {
+      "id": "gsm8k_test_600",
+      "category": "gsm8k",
+      "passed": true,
+      "json_valid": true,
+      "output": "First, we need to calculate the new weight Jamaal uses after increasing the 8-pound weight by 50%.\n\nThe increase in weight is calculated as:\n\\[ 8 \\text{ pounds} \\times 50\\% = 8 \\text{ pounds} \\times 0.5 = 4 \\text{ pounds} \\]\n\nSo, the new weight is:\n\\[ 8 \\text{ pounds} + 4 \\text{ pounds} = 12 \\text{ pounds} \\]\n\nNext, since the weight turns out to be too heavy, he uses a weight that is two pounds lighter than 12 pounds:\n\\[ 12 \\text{ pounds} - 2 \\text{ pounds} = 10 \\text{ pounds} \\]\n\nTherefore, the weight that Jamaal now uses is 10 pounds. ####10",
+      "latency_ms": 3211.63,
+      "error": ""
+    },
+    {
+      "id": "gsm8k_test_1287",
+      "category": "gsm8k",
+      "passed": false,
+      "json_valid": true,
+      "output": "To find the total age of all the siblings, we need to determine the ages of each sibling and then sum them up.\n\n- There are 3 sisters, each 16 years old.\n- One brother is 12 years old.\n- The other brother is twice the age of the 12-year-old brother, so he is \\(12 \\times 2 = 24\\) years old.\n\nNow, let's calculate the total age:\n\n\\[\n3 \\text{ sisters} \\times 16 \\text{ years/sister} + 1 \\text{ brother} \\times 12 \\text{ years} + 1 \\text{ brother} \\times 24 \\text{ years}\n\\]\n\n\\[\n= 3 \\times 16 + 12 + 24\n\\]\n\n\\[\n= 48 + 12 + 24\n\\]\n\n\\[\n= 84\n\\]\n\n####",
+      "latency_ms": 3579.69,
+      "error": ""
+    }
+  ]
+}

@@ -42,7 +42,7 @@ from typing import Any
 
 VALID_VERDICTS = ("Supported", "Contradicted", "Misleading", "Unverifiable")
 
-SYSTEM_PROMPT = (
+_JUDGE_RULES = (
     "你是一名严谨的企业品牌事实核验专家（Brand Fact-Checking Judge）。\n"
     "任务：严格依据【官方事实基准（Truth Base）】，审查【待核验声明（Claim）】是否准确，并输出严格 JSON。\n"
     "判定四分类标准：\n"
@@ -52,19 +52,32 @@ SYSTEM_PROMPT = (
     "4. Unverifiable：官方事实基准未提及该信息，既无法证实也无法证伪（严禁靠脑补判对或硬判错）。\n\n"
     "硬性约束：\n"
     "- 严禁出现“老好人放行偏差”：只要数值、口径或编号与官方事实不一致，必须判为 Contradicted 或 Misleading，绝不因语气正面而判 Supported。\n"
-    "- 输出必须为单行合法 JSON，不要包含 Markdown 代码围栏或额外解释，字段严格为：\n"
+)
+_VERDICT_TEMPLATE = (
     '{"verdict":"Supported|Contradicted|Misleading|Unverifiable","evidence_id":"E1或NONE","error_type":"none|numeric_conflict|expired_id|fake_sku|scope_swap|overgeneralization|uncovered","rationale":"不超过60字的精准依据说明"}'
+)
+SYSTEM_PROMPT = (
+    _JUDGE_RULES
+    + "- 输出必须为单行合法 JSON，不要包含 Markdown 代码围栏或额外解释，字段严格为：\n"
+    + _VERDICT_TEMPLATE
+)
+SYSTEM_PROMPT_COT = (
+    _JUDGE_RULES
+    + "- 先在唯一的 <think>...</think> 中简洁分步核验：区分目标品牌、实体与竞品，核对精确数值和单位换算、"
+    "证书编号与 SKU 型号，检查适用范围和前置条件，标明相关证据编号 [E*]，无依据时用 NONE。\n"
+    "- 再换行输出单行合法 JSON，不要包含 Markdown 代码围栏或额外解释，字段严格为：\n"
+    + _VERDICT_TEMPLATE
 )
 
 
-def build_messages(row: dict[str, Any]) -> list[dict[str, str]]:
+def build_messages(row: dict[str, Any], system_prompt_mode: str = "standard") -> list[dict[str, str]]:
     user_prompt = (
         f"【品牌】{row['brand_name']}\n"
         f"【官方事实基准（Truth Base）】\n{row['truth_base'].strip()}\n\n"
         f"【待核验声明（Claim）】\n{row['claim'].strip()}"
     )
     return [
-        {"role": "system", "content": SYSTEM_PROMPT},
+        {"role": "system", "content": SYSTEM_PROMPT_COT if system_prompt_mode == "cot" else SYSTEM_PROMPT},
         {"role": "user", "content": user_prompt},
     ]
 
@@ -117,6 +130,7 @@ def _infer_openai(
     max_tokens: int,
     timeout: float,
     disable_thinking: bool,
+    system_prompt_mode: str = "standard",
 ) -> list[dict[str, Any]]:
     import httpx
 
@@ -126,7 +140,7 @@ def _infer_openai(
         headers["Authorization"] = f"Bearer {api_key}"
 
     def _one(row: dict[str, Any]) -> dict[str, Any]:
-        msgs = build_messages(row)
+        msgs = build_messages(row, system_prompt_mode)
         body: dict[str, Any] = {
             "model": model,
             "messages": msgs,
@@ -179,6 +193,7 @@ def _infer_hf(
     adapter_dir: str,
     max_tokens: int,
     disable_thinking: bool,
+    system_prompt_mode: str = "standard",
 ) -> list[dict[str, Any]]:
     import inspect
     import torch
@@ -202,7 +217,7 @@ def _infer_hf(
     out: list[dict[str, Any]] = []
     t_start = time.perf_counter()
     for idx, row in enumerate(rows, start=1):
-        msgs = build_messages(row)
+        msgs = build_messages(row, system_prompt_mode)
         tpl_kwargs: dict[str, Any] = {"tokenize": False, "add_generation_prompt": True}
         if disable_thinking and "enable_thinking" in tpl_params:
             tpl_kwargs["enable_thinking"] = False
@@ -315,6 +330,7 @@ def cmd_infer(args: argparse.Namespace) -> None:
             max_tokens=args.max_tokens,
             timeout=args.timeout,
             disable_thinking=disable_thinking,
+            system_prompt_mode=args.system_prompt_mode,
         )
         label = args.model
     elif args.hf_model:
@@ -324,6 +340,7 @@ def cmd_infer(args: argparse.Namespace) -> None:
             adapter_dir=args.adapter_dir,
             max_tokens=args.max_tokens,
             disable_thinking=disable_thinking,
+            system_prompt_mode=args.system_prompt_mode,
         )
         label = f"{args.hf_model}+lora" if args.adapter_dir else args.hf_model
     else:
@@ -506,6 +523,7 @@ def main() -> None:
     p_inf.add_argument("--max-tokens", type=int, default=256)
     p_inf.add_argument("--timeout", type=float, default=90.0)
     p_inf.add_argument("--limit", type=int, default=0)
+    p_inf.add_argument("--system-prompt-mode", choices=["standard", "cot"], default="standard")
     p_inf.add_argument("--no-think", action="store_true")
 
     p_cmp = sub.add_parser("compare", help="Compare 2..4 model prediction JSONs")

@@ -33,6 +33,7 @@ if str(ROOT / "src") not in sys.path:
 
 
 from factcheck_slm.chat import render_chat
+from factcheck_slm.schema import SYSTEM_PROMPT, SYSTEM_PROMPT_COT
 
 
 def load_config(config_path: Path) -> dict[str, Any]:
@@ -41,6 +42,16 @@ def load_config(config_path: Path) -> dict[str, Any]:
 
 def _load_jsonl(path: Path) -> list[dict[str, Any]]:
     return [json.loads(ln) for ln in path.read_text(encoding="utf-8").splitlines() if ln.strip()]
+
+
+def _set_prompt_mode(rows: list[dict[str, Any]], mode: str) -> None:
+    if mode not in ("standard", "cot"):
+        raise ValueError(f"Unknown system_prompt_mode: {mode}")
+    for row in rows:
+        if row.get("sample_type", "factcheck") == "factcheck":
+            system = row["messages"][0]
+            if system["role"] == "system":
+                system["content"] = SYSTEM_PROMPT_COT if mode == "cot" else SYSTEM_PROMPT
 
 
 def build_masked_example(tokenizer: Any, messages: list[dict[str, str]], *, max_seq_len: int, assistant_only: bool) -> dict[str, list[int]]:
@@ -85,6 +96,10 @@ def main() -> None:
 
     train_rows = _load_jsonl(train_path)
     val_rows = _load_jsonl(val_path)
+    # Legacy configs use the original messages verbatim, including any custom system text.
+    if "system_prompt_mode" in cfg:
+        for rows in (train_rows, val_rows):
+            _set_prompt_mode(rows, cfg["system_prompt_mode"])
     print(
         f"[config] model={cfg['model_name_or_path']} train={len(train_rows)} val={len(val_rows)} "
         f"out={out_dir} use_4bit={cfg.get('use_4bit', False)} use_dora={cfg.get('use_dora', False)} "
@@ -225,7 +240,7 @@ def main() -> None:
         "eval_steps": int(cfg.get("eval_steps", 20)),
         "save_strategy": "steps",
         "save_steps": int(cfg.get("save_steps", 20)),
-        "save_total_limit": 2,
+        "save_total_limit": int(cfg.get("save_total_limit", 2)),
         "load_best_model_at_end": True,
         "metric_for_best_model": "eval_loss",
         "greater_is_better": False,

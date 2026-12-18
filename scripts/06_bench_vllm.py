@@ -35,7 +35,7 @@ if str(ROOT / "src") not in sys.path:
 
 from factcheck_slm.chat import extra_body, positive_int
 from factcheck_slm.metrics import percentile
-from factcheck_slm.schema import format_chat_messages
+from factcheck_slm.schema import build_structured_outputs_extra_body, format_chat_messages
 
 
 def _balanced_sample(rows: list[dict[str, Any]], count: int) -> list[dict[str, Any]]:
@@ -115,8 +115,11 @@ async def _run_batch(
     concurrency: int,
     num_gpus: int = 1,
     extra: dict[str, Any] | None = None,
+    base_urls: list[str] | None = None,
+    sla_ttft_ms: float = 200.0,
+    sla_tpot_ms: float = 40.0,
 ) -> dict[str, Any]:
-    endpoint = base_url.rstrip("/") + "/chat/completions"
+    endpoints = [url.rstrip("/") + "/chat/completions" for url in base_urls or [base_url]]
     headers = {"Content-Type": "application/json"}
     if api_key:
         headers["Authorization"] = f"Bearer {api_key}"
@@ -124,33 +127,49 @@ async def _run_batch(
     async with httpx.AsyncClient(timeout=120.0, trust_env=False) as client:
         t_wall = time.perf_counter()
         results = await asyncio.gather(
-            *[_send_one(client, endpoint, headers, model, r, sem, extra) for r in rows]
+            *(_send_one(client, endpoints[i % len(endpoints)], headers, model, row, sem, extra)
+              for i, row in enumerate(rows))
         )
         wall_s = max(1e-6, time.perf_counter() - t_wall)
-    return _summarize(results, wall_s, concurrency, num_gpus)
+    return _summarize(results, wall_s, concurrency, num_gpus, sla_ttft_ms, sla_tpot_ms, len(endpoints))
 
 
-def _summarize(results: list[dict[str, Any]], wall_s: float, concurrency: int, num_gpus: int) -> dict[str, Any]:
+def _summarize(
+    results: list[dict[str, Any]], wall_s: float, concurrency: int, num_gpus: int,
+    sla_ttft_ms: float = 200.0, sla_tpot_ms: float = 40.0, endpoints_count: int = 1,
+) -> dict[str, Any]:
     ttfts = [r["ttft_ms"] for r in results]
     tpots = [r["tpot_ms"] for r in results if r["tpot_ms"] is not None]
     lats = [r["latency_ms"] for r in results]
     tot_prompt = sum(r["prompt_tokens"] for r in results)
     tot_cached = sum(r["cached_tokens"] for r in results)
     tot_comp = sum(r["completion_tokens"] for r in results)
+    # One-token responses have no inter-token interval, so only TTFT applies.
+    good = sum(
+        r["ttft_ms"] <= sla_ttft_ms and (r["tpot_ms"] is None or r["tpot_ms"] <= sla_tpot_ms)
+        for r in results
+    )
     return {
         "requests": len(results),
         "concurrency": concurrency,
         "wall_seconds": round(wall_s, 6),
         "num_gpus": num_gpus,
+        "endpoints_count": endpoints_count,
+        "sla_ttft_ms": sla_ttft_ms,
+        "sla_tpot_ms": sla_tpot_ms,
+        "goodput_pct": round(100.0 * good / len(results), 2),
+        "goodput_rps": round(good / wall_s, 2),
         "gpu_seconds_per_1k_requests": round(wall_s * num_gpus / len(results) * 1000, 4),
         "p50_ttft_ms": percentile(ttfts, 50),
         "p95_ttft_ms": percentile(ttfts, 95),
+        "p99_ttft_ms": percentile(ttfts, 99),
         "p50_tpot_ms": percentile(tpots, 50) if tpots else None,
         "p95_tpot_ms": percentile(tpots, 95) if tpots else None,
         "rps": round(len(results) / wall_s, 2),
         "output_tps": round(tot_comp / wall_s, 2),
         "p50_latency_ms": percentile(lats, 50),
         "p95_latency_ms": percentile(lats, 95),
+        "p99_latency_ms": percentile(lats, 99),
         "prefix_cache_hit_rate_pct": round(100.0 * tot_cached / max(1, tot_prompt), 2),
     }
 
@@ -165,16 +184,24 @@ async def main_async(args: argparse.Namespace) -> None:
     rows = _balanced_sample(rows, args.num_requests)
     if not rows:
         raise ValueError("No fact-check rows in split")
-    options = dict(base_url=args.base_url, api_key=args.api_key, model=args.model,
-                   num_gpus=args.num_gpus, extra=extra_body(args.model, args.extra_body_json))
+    urls = [url.strip() for url in args.base_urls.split(",") if url.strip()] or [args.base_url]
+    extra = extra_body(args.model, args.extra_body_json)
+    if args.guided_json:
+        extra.update(build_structured_outputs_extra_body())
+    options = dict(
+        base_url=args.base_url, base_urls=urls, api_key=args.api_key, model=args.model,
+        num_gpus=args.num_gpus, extra=extra, sla_ttft_ms=args.sla_ttft_ms, sla_tpot_ms=args.sla_tpot_ms,
+    )
     first_by_brand = list({r["brand_code"]: r for r in reversed(rows)}.values())
-    cold_stats = await _run_batch(first_by_brand, concurrency=1, **options)
+    # Each replica owns a separate prefix cache.
+    warmup = [row for row in first_by_brand for _ in urls]
+    cold_stats = await _run_batch(warmup, concurrency=1, **options)
     clustered = sorted(rows, key=lambda r: (r["brand_code"], r["id"]))
     shuffled = rows.copy()
     random.Random(42).shuffle(shuffled)
     modes = ["clustered", "random"] if args.traffic_mode == "both" else [args.traffic_mode]
     runs = []
-    summary = {"model": args.model, "cold_warmup": cold_stats, "runs": runs}
+    summary = {"model": args.model, "endpoints_count": len(urls), "cold_warmup": cold_stats, "runs": runs}
     for concurrency in args.concurrencies or [args.concurrency]:
         for mode in modes:
             batch = clustered if mode == "clustered" else shuffled
@@ -191,6 +218,10 @@ async def main_async(args: argparse.Namespace) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Benchmark private vLLM serving throughput & APC.")
     parser.add_argument("--base-url", default="http://127.0.0.1:8000/v1")
+    parser.add_argument("--base-urls", default="", help="Comma-separated replica URLs, overrides --base-url")
+    parser.add_argument("--guided-json", action="store_true")
+    parser.add_argument("--sla-ttft-ms", type=float, default=200.0)
+    parser.add_argument("--sla-tpot-ms", type=float, default=40.0)
     parser.add_argument("--api-key", default="EMPTY")
     parser.add_argument("--model", default="factcheck-7b-sft")
     parser.add_argument("--split", default="data/splits/test.jsonl")

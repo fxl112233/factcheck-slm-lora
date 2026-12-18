@@ -1,0 +1,52 @@
+{
+  "training_seconds": 5786.937,
+  "peak_gpu_memory_mib": 24368.91,
+  "train_prompts": 720,
+  "config": {
+    "model_name_or_path": "./models/Qwen2.5-7B-Instruct",
+    "train_file": "data/splits/train_v25.jsonl",
+    "val_file": "data/splits/val_v25.jsonl",
+    "output_dir": "outputs/v35-grpo-r1zero-std",
+    "system_prompt_mode": "cot",
+    "loss_type": "grpo",
+    "scale_rewards": "group",
+    "beta": 0.04,
+    "epsilon": 0.2,
+    "num_generations": 8,
+    "num_iterations": 1,
+    "max_completion_length": 288,
+    "temperature": 0.9,
+    "top_p": 1.0,
+    "reward_weights": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "lora_r": 16,
+    "lora_alpha": 32,
+    "lora_dropout": 0.0,
+    "use_rslora": true,
+    "lora_target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj",
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ],
+    "per_device_train_batch_size": 8,
+    "gradient_accumulation_steps": 4,
+    "learning_rate": 1.5e-05,
+    "warmup_ratio": 0.05,
+    "lr_scheduler_type": "cosine",
+    "max_grad_norm": 1.0,
+    "num_train_epochs": 1,
+    "logging_steps": 1,
+    "save_steps": 50,
+    "save_total_limit": 1,
+    "seed": 42
+  }
+}
